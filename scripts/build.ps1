@@ -25,7 +25,6 @@ $ReseamUrl = "https://cdn.reseam.app/engine/v$ReseamVersion/reseam-windows-x64.e
 $SigningKey = Join-Path $LocalDir 'bundle-signing.key'
 $ReseamPublicKeyFile = Join-Path $LocalDir 'custom-public-key.txt'
 
-# Reseam patch builds need JDK 17+.
 $JavaCommand = Get-Command java -ErrorAction SilentlyContinue
 if (-not $JavaCommand) {
     throw 'Java was not found. Install JDK 17 or newer and add its bin folder to PATH.'
@@ -39,7 +38,6 @@ if ($JavaMajor -lt 17) {
     throw "JDK 17 or newer is required. Detected Java $JavaMajor."
 }
 
-# Locate the Android SDK and make sure at least one platform android.jar exists.
 $AndroidSdk = $env:ANDROID_HOME
 if (-not $AndroidSdk) { $AndroidSdk = $env:ANDROID_SDK_ROOT }
 if (-not $AndroidSdk) {
@@ -56,7 +54,6 @@ if ($AndroidJars.Count -eq 0) {
 $env:ANDROID_HOME = $AndroidSdk
 $env:ANDROID_SDK_ROOT = $AndroidSdk
 
-# Download and verify the Gradle binary distribution.
 if ($ForceDownloads -or -not (Test-Path $GradleExe)) {
     if ($ForceDownloads -or -not (Test-Path $GradleArchive)) {
         Write-Host "Downloading Gradle $GradleVersion..."
@@ -74,7 +71,6 @@ if (-not (Test-Path $GradleExe)) {
     throw "Gradle executable was not found at '$GradleExe'."
 }
 
-# Download the Reseam CLI that matches the Gradle plugin version.
 if ($ForceDownloads -or -not (Test-Path $ReseamExe)) {
     Write-Host "Downloading Reseam CLI $ReseamVersion..."
     Invoke-WebRequest -Uri $ReseamUrl -OutFile $ReseamExe -UseBasicParsing
@@ -83,14 +79,13 @@ if ($ForceDownloads -or -not (Test-Path $ReseamExe)) {
 $env:RESEAM_BIN = $ReseamExe
 $env:RESEAM_BUNDLE_KEY = $SigningKey
 
-# Keep the private signing key local and stable between builds.
 if (-not (Test-Path $SigningKey)) {
     Write-Host 'Creating a local bundle signing key...'
     & $ReseamExe bundle keygen --out $SigningKey
     if ($LASTEXITCODE -ne 0) { throw 'Reseam could not generate the bundle signing key.' }
 }
 
-Write-Host 'Building universal-settings-editor.reseam...'
+Write-Host 'Building reseam-settings-editor.reseam...'
 Push-Location $ProjectRoot
 try {
     & $GradleExe --no-daemon bundle
@@ -99,12 +94,11 @@ try {
     Pop-Location
 }
 
-$BundleFile = Join-Path $ProjectRoot 'build\reseam\universal-settings-editor.reseam'
+$BundleFile = Join-Path $ProjectRoot 'build\reseam\reseam-settings-editor.reseam'
 if (-not (Test-Path $BundleFile)) {
     throw "Build completed but the expected bundle was not found: $BundleFile"
 }
 
-# Read the bundle's embedded raw Ed25519 public key and save its hex form.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $Zip = [System.IO.Compression.ZipFile]::OpenRead($BundleFile)
 try {
