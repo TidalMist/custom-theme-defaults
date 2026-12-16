@@ -20,6 +20,7 @@ jobs:
 
       - name: Validate release tag
         env:
+          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
@@ -100,7 +101,7 @@ jobs:
           "$RUNNER_TEMP/reseam" bundle list build/reseam/custom-theme-defaults.reseam --trust "$RESEAM_PUBLIC_KEY"
           mkdir -p dist
           cp build/reseam/custom-theme-defaults.reseam dist/
-          printf '%s\\n' "$RESEAM_PUBLIC_KEY" > dist/custom-theme-defaults.pubkey
+          printf '%s\n' "$RESEAM_PUBLIC_KEY" > dist/custom-theme-defaults.pubkey
           sha256sum dist/* > dist/SHA256SUMS.txt
 
       - name: Publish GitHub Release
