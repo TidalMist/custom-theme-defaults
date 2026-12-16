@@ -1,9 +1,10 @@
 package app.custom.themedefaults
 
-/** A precise edit to one default value; all other source text is preserved. */
+/** A precise edit to one setting's default value; all other source text is preserved. */
 internal data class SettingDefaultChange(
     val key: String,
     val oldValue: String,
+    val newValue: String,
 )
 
 internal data class SettingsJsonEdit(
@@ -17,10 +18,17 @@ internal data class SettingsJsonEdit(
  * without reserializing (and reformatting) the 1 MB settings file.
  */
 internal object SettingsJsonEditor {
-    private const val CUSTOM_VALUE = "custom"
     private val settingKeys = listOf("morphe_dark_theme", "morphe_light_theme")
 
-    fun setCustomDefaults(source: String): SettingsJsonEdit {
+    fun setThemeDefaults(
+        source: String,
+        darkThemeDefault: String,
+        lightThemeDefault: String,
+    ): SettingsJsonEdit {
+        val requestedDefaults = mapOf(
+            "morphe_dark_theme" to darkThemeDefault,
+            "morphe_light_theme" to lightThemeDefault,
+        )
         val root = JsonParser(source).parse()
         require(root.kind == JsonKind.OBJECT) {
             "Anddea settings.json root is not a JSON object."
@@ -33,9 +41,8 @@ internal object SettingsJsonEditor {
         val changes = mutableListOf<SettingDefaultChange>()
 
         for (settingKey in settingKeys) {
-            val matches = objects.filter { obj ->
-                obj.stringProperty("key") == settingKey
-            }
+            val requestedValue = requestedDefaults.getValue(settingKey)
+            val matches = objects.filter { obj -> obj.stringProperty("key") == settingKey }
             require(matches.size == 1) {
                 "Expected exactly one '$settingKey' setting object, found ${matches.size}. " +
                     "The Anddea settings schema may have changed."
@@ -46,11 +53,12 @@ internal object SettingsJsonEditor {
             require(choices.kind == JsonKind.ARRAY) {
                 "'$settingKey' has no valid choices array."
             }
-            val customChoiceExists = choices.items.orEmpty().any { choice ->
-                choice.kind == JsonKind.OBJECT && choice.stringProperty("value") == CUSTOM_VALUE
+            val requestedChoiceExists = choices.items.orEmpty().any { choice ->
+                choice.kind == JsonKind.OBJECT && choice.stringProperty("value") == requestedValue
             }
-            require(customChoiceExists) {
-                "'$settingKey' does not contain the 'custom' choice; refusing to change its default."
+            require(requestedChoiceExists) {
+                "'$settingKey' does not contain the requested choice '$requestedValue'; " +
+                    "refusing to set an unsupported theme default."
             }
 
             val defaultValue = setting.singleProperty("default")
@@ -58,9 +66,13 @@ internal object SettingsJsonEditor {
                 "'$settingKey'.default is not a string."
             }
             val oldValue = requireNotNull(defaultValue.stringValue)
-            if (oldValue != CUSTOM_VALUE) {
-                replacements += Replacement(defaultValue.start, defaultValue.end, "\"custom\"")
-                changes += SettingDefaultChange(settingKey, oldValue)
+            if (oldValue != requestedValue) {
+                replacements += Replacement(
+                    defaultValue.start,
+                    defaultValue.end,
+                    encodeJsonString(requestedValue),
+                )
+                changes += SettingDefaultChange(settingKey, oldValue, requestedValue)
             }
         }
 
@@ -77,14 +89,38 @@ internal object SettingsJsonEditor {
         // Parse the result again before allowing it to be written into an APK.
         val verified = JsonParser(edited.toString()).parse()
         require(verified.kind == JsonKind.OBJECT)
+        val verifiedObjects = objectsIn(verified)
         for (key in settingKeys) {
-            val setting = objectsIn(verified).single { it.stringProperty("key") == key }
-            require(setting.singleProperty("default").stringValue == CUSTOM_VALUE) {
+            val expected = requestedDefaults.getValue(key)
+            val setting = verifiedObjects.single { it.stringProperty("key") == key }
+            require(setting.singleProperty("default").stringValue == expected) {
                 "Post-edit verification failed for '$key'."
             }
         }
 
         return SettingsJsonEdit(edited.toString(), changes)
+    }
+
+    private fun encodeJsonString(value: String): String = buildString {
+        append('"')
+        value.forEach { character ->
+            when (character) {
+                '"' -> append("\\\"")
+                '\\' -> append("\\\\")
+                '\b' -> append("\\b")
+                '\u000C' -> append("\\f")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\t' -> append("\\t")
+                else -> if (character.code < 0x20) {
+                    append("\\u")
+                    append(character.code.toString(16).padStart(4, '0'))
+                } else {
+                    append(character)
+                }
+            }
+        }
+        append('"')
     }
 
     private fun collectObjects(node: JsonNode, destination: MutableList<JsonNode>) {
@@ -215,11 +251,11 @@ private class JsonParser(private val source: String) {
                         '"' -> value.append('"')
                         '\\' -> value.append('\\')
                         '/' -> value.append('/')
-                        'b' -> value.append('\b')
-                        'f' -> value.append('\u000C')
-                        'n' -> value.append('\n')
-                        'r' -> value.append('\r')
-                        't' -> value.append('\t')
+                        'b' -> value.append('\\b')
+                        'f' -> value.append('\\u000C')
+                        'n' -> value.append('\\n')
+                        'r' -> value.append('\\r')
+                        't' -> value.append('\\t')
                         'u' -> {
                             require(index + 4 <= source.length) { "Incomplete Unicode escape at offset $index." }
                             val code = source.substring(index, index + 4).toIntOrNull(16)
@@ -267,7 +303,7 @@ private class JsonParser(private val source: String) {
     }
 
     private fun skipWhitespace() {
-        while (index < source.length && source[index] in charArrayOf(' ', '\t', '\r', '\n')) index++
+        while (index < source.length && source[index] in charArrayOf(' ', '\\t', '\\r', '\\n')) index++
     }
 
     private fun consume(character: Char): Boolean {
