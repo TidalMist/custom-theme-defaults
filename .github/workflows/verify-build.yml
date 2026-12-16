@@ -13,19 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
+          problem-matcher: false
 
       - name: Configure Android SDK
         run: |
           echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
-          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null
+          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
           /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-36"
 
       - name: Install Gradle 9.8.0
@@ -43,33 +44,52 @@ jobs:
           chmod +x "$RUNNER_TEMP/reseam"
           "$RUNNER_TEMP/reseam" --version
 
-      - name: Generate temporary validation key
-        id: signing
+      - name: Prepare persistent bundle signing key
+        env:
+          RESEAM_SIGNING_PRIVATE_KEY_B64: ${{ secrets.RESEAM_SIGNING_PRIVATE_KEY }}
+          RESEAM_SIGNING_PUBLIC_KEY: ${{ secrets.RESEAM_SIGNING_PUBLIC_KEY }}
         run: |
+          set -euo pipefail
+
+          if [[ -z "${RESEAM_SIGNING_PRIVATE_KEY_B64:-}" ]]; then
+            echo "::error::Missing GitHub Actions secret RESEAM_SIGNING_PRIVATE_KEY."
+            exit 1
+          fi
+          if [[ -z "${RESEAM_SIGNING_PUBLIC_KEY:-}" ]]; then
+            echo "::error::Missing GitHub Actions secret RESEAM_SIGNING_PUBLIC_KEY."
+            exit 1
+          fi
+          if [[ ! "$RESEAM_SIGNING_PUBLIC_KEY" =~ ^[0-9a-fA-F]{64}$ ]]; then
+            echo "::error::RESEAM_SIGNING_PUBLIC_KEY must be exactly 64 hexadecimal characters."
+            exit 1
+          fi
+
           umask 077
-          "$RUNNER_TEMP/reseam" bundle keygen --out "$RUNNER_TEMP/bundle-signing.key" | tee "$RUNNER_TEMP/keygen.txt"
-          PUBLIC_KEY="$(sed -n 's/.*public key (hex): *//p' "$RUNNER_TEMP/keygen.txt" | tail -n 1)"
-          test "${#PUBLIC_KEY}" -eq 64
-          echo "public_key=$PUBLIC_KEY" >> "$GITHUB_OUTPUT"
+          printf '%s' "$RESEAM_SIGNING_PRIVATE_KEY_B64" | base64 --decode > "$RUNNER_TEMP/bundle-signing.key"
+          if [[ ! -s "$RUNNER_TEMP/bundle-signing.key" ]]; then
+            echo "::error::The decoded Reseam private key is empty."
+            exit 1
+          fi
+          echo "RESEAM_BUNDLE_KEY=$RUNNER_TEMP/bundle-signing.key" >> "$GITHUB_ENV"
+          echo "RESEAM_PUBLIC_KEY=$RESEAM_SIGNING_PUBLIC_KEY" >> "$GITHUB_ENV"
 
       - name: Build and validate bundle
         env:
           RESEAM_BIN: ${{ runner.temp }}/reseam
-          RESEAM_BUNDLE_KEY: ${{ runner.temp }}/bundle-signing.key
         run: |
           set -euo pipefail
           gradle --no-daemon bundle
           test -s build/reseam/custom-theme-defaults.reseam
-          "$RUNNER_TEMP/reseam" bundle list build/reseam/custom-theme-defaults.reseam --trust "${{ steps.signing.outputs.public_key }}"
+          "$RUNNER_TEMP/reseam" bundle list build/reseam/custom-theme-defaults.reseam --trust "$RESEAM_PUBLIC_KEY"
           mkdir -p dist
           cp build/reseam/custom-theme-defaults.reseam dist/
-          printf '%s\n' "${{ steps.signing.outputs.public_key }}" > dist/custom-theme-defaults.pubkey
+          printf '%s\n' "$RESEAM_PUBLIC_KEY" > dist/custom-theme-defaults.pubkey
           sha256sum dist/* > dist/SHA256SUMS.txt
 
-      - name: Upload validation bundle
+      - name: Upload bundle
         uses: actions/upload-artifact@v7
         with:
-          name: custom-theme-defaults-validation
+          name: custom-theme-defaults
           path: dist/
           if-no-files-found: error
           retention-days: 14
