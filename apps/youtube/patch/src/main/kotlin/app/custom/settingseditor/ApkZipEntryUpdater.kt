@@ -59,7 +59,7 @@ internal object ApkZipEntryUpdater {
         }
 
         var pendingChanges: List<SettingValueChange> = emptyList()
-        var selectedEntryName: String
+        var selectedEntryName = ""
         try {
             RandomAccessFile(inputApk, "r").use { input ->
                 val parsed = readArchive(input)
