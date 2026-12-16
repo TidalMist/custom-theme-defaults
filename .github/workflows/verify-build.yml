@@ -47,7 +47,7 @@ jobs:
       - name: Prepare persistent bundle signing key
         env:
           RESEAM_SIGNING_PRIVATE_KEY_B64: ${{ secrets.RESEAM_SIGNING_PRIVATE_KEY }}
-          RESEAM_SIGNING_PUBLIC_KEY: ${{ secrets.RESEAM_SIGNING_PUBLIC_KEY }}
+          RESEAM_SIGNING_PUBLIC_KEY: ${{ vars.RESEAM_SIGNING_PUBLIC_KEY }}
         run: |
           set -euo pipefail
 
