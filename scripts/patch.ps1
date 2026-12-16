@@ -13,14 +13,13 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Cli = Join-Path $ProjectRoot 'tools\reseam.exe'
-$AnddeaBundle = Join-Path $ProjectRoot 'bundles\rvx-patches.reseam'
-$AnddeaKeyFile = Join-Path $ProjectRoot 'bundles\rvx-patches.pubkey'
 $OurBundle = Join-Path $ProjectRoot 'build\reseam\custom-theme-defaults.reseam'
 $OurKeyFile = Join-Path $ProjectRoot '.local\custom-public-key.txt'
 
 if (-not (Test-Path $ApkPath)) { throw "APK not found: $ApkPath" }
 if (-not (Test-Path $Cli)) { throw 'Reseam CLI is missing. Run .\scripts\build.ps1 first.' }
 if (-not (Test-Path $OurBundle)) { throw 'Custom bundle is missing. Run .\scripts\build.ps1 first.' }
+if (-not (Test-Path $OurKeyFile)) { throw 'Custom bundle public key is missing. Run .\scripts\build.ps1 first.' }
 
 $ApkPath = (Resolve-Path $ApkPath).Path
 if (-not $OutputPath) {
@@ -29,14 +28,13 @@ if (-not $OutputPath) {
 $OutputPath = [IO.Path]::GetFullPath($OutputPath)
 if ($OutputPath -eq $ApkPath) { throw 'OutputPath must not be the same as the input APK.' }
 if (Test-Path $OutputPath) { throw "Output already exists; choose another path: $OutputPath" }
-$AnddeaPublicKey = (Get-Content -LiteralPath $AnddeaKeyFile -Raw).Trim()
 $OurPublicKey = (Get-Content -LiteralPath $OurKeyFile -Raw).Trim()
 
+# The input APK must already have been patched by Anddea Settings for YouTube.
+# The upstream bundle is deliberately not included or invoked from this project.
 $Arguments = @(
     'patch', $ApkPath,
-    '--bundle', $AnddeaBundle,
     '--bundle', $OurBundle,
-    '--trust', $AnddeaPublicKey,
     '--trust', $OurPublicKey,
     '--enable', 'app.custom.themedefaults.setCustomThemeDefaults',
     '--output', $OutputPath
