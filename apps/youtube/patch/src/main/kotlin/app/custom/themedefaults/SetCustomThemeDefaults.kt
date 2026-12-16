@@ -19,17 +19,7 @@ import app.reseam.patch.patch
 val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) {
     description(ThemeDefaultsStrings.setCustomThemeDefaultsDescription)
     compatibleWith(
-        CompatiblePackage(
-            name = "com.google.android.youtube",
-            versions = listOf(
-                "21.45.90",
-                "21.39.525",
-                "21.13.164",
-                "20.21.37",
-                "20.05.46",
-                "19.28.42",
-            ),
-        ),
+        CompatiblePackage(name = "com.google.android.youtube"),
     )
 
     afterWrite {
