@@ -1,0 +1,46 @@
+name: Import patch source
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Download and extract source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/source"
+          gh release download Files \
+            --repo TidalMist/test-patch \
+            --pattern "custom-theme-defaults-source.zip" \
+            --dir "$RUNNER_TEMP/source"
+          mkdir -p "$RUNNER_TEMP/extracted"
+          unzip -q "$RUNNER_TEMP/source/custom-theme-defaults-source.zip" -d "$RUNNER_TEMP/extracted"
+
+          if [ -d "$RUNNER_TEMP/extracted/custom-theme-defaults" ]; then
+            cp -a "$RUNNER_TEMP/extracted/custom-theme-defaults/." .
+          else
+            cp -a "$RUNNER_TEMP/extracted/." .
+          fi
+
+          rm -f .github/workflows/import-source.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to import."
+          else
+            git commit -m "Import Custom Theme Defaults patch source"
+            git push
+          fi
