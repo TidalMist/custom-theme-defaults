@@ -1,8 +1,8 @@
 # Reseam Settings Editor
 
-Универсальный Reseam-патч для изменения существующих значений в `settings.json` внутри APK. Подходит для настроек, создаваемых Anddea/Morphe Settings for YouTube, и не привязан к конкретному имени bundle или расположению JSON-узла.
+Универсальный Reseam-патч для изменения существующих значений в `settings.json` внутри APK. Подходит для настроек, создаваемых Anddea/Morphe Settings for YouTube, и не привязан к конкретному расположению JSON-узла.
 
-**Техническое имя опубликованного bundle:** `universal-settings-editor`. Оно намеренно сохранено: Reseam включает имя bundle в полную ссылку на патч (`bundle/patch-id`), поэтому менять его после публикации без миграции зависимостей нельзя.
+**Имя bundle:** `reseam-settings-editor`.
 
 ## Подключение
 
