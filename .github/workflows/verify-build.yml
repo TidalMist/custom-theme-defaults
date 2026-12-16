@@ -79,17 +79,17 @@ jobs:
         run: |
           set -euo pipefail
           gradle --no-daemon bundle
-          test -s build/reseam/universal-settings-editor.reseam
-          "$RUNNER_TEMP/reseam" bundle list build/reseam/universal-settings-editor.reseam --trust "$RESEAM_PUBLIC_KEY"
+          test -s build/reseam/reseam-settings-editor.reseam
+          "$RUNNER_TEMP/reseam" bundle list build/reseam/reseam-settings-editor.reseam --trust "$RESEAM_PUBLIC_KEY"
           mkdir -p dist
-          cp build/reseam/universal-settings-editor.reseam dist/
-          printf '%s\n' "$RESEAM_PUBLIC_KEY" > dist/universal-settings-editor.pubkey
+          cp build/reseam/reseam-settings-editor.reseam dist/
+          printf '%s\\n' "$RESEAM_PUBLIC_KEY" > dist/reseam-settings-editor.pubkey
           sha256sum dist/* > dist/SHA256SUMS.txt
 
       - name: Upload bundle
         uses: actions/upload-artifact@v7
         with:
-          name: universal-settings-editor
+          name: reseam-settings-editor
           path: dist/
           if-no-files-found: error
           retention-days: 14
