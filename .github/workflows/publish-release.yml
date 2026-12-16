@@ -112,9 +112,15 @@ jobs:
           # The CLI matching plugin 1.6.0 uses "release patches", not "publish patches".
           # It reads the previous patches.json, preserves release history, and publishes
           # the bundle plus the official index to the GitHub Release.
+          # Reseam CLI 1.6.0 can return exit code 1 after the forge release
+          # has already been published. Capture the status, then trust only the
+          # downloaded assets after validating their index and bundle signature.
+          set +e
           "$RUNNER_TEMP/reseam" release patches \
             dist/custom-theme-defaults.reseam \
             --tag "$RELEASE_TAG"
+          RESEAM_RELEASE_STATUS=$?
+          set -e
 
           mkdir -p "$RUNNER_TEMP/published"
           gh release download "$RELEASE_TAG" \
@@ -142,6 +148,10 @@ jobs:
           "$RUNNER_TEMP/reseam" bundle list \
             "$RUNNER_TEMP/published/custom-theme-defaults.reseam" \
             --trust "$RESEAM_PUBLIC_KEY"
+
+          if [[ "$RESEAM_RELEASE_STATUS" -ne 0 ]]; then
+            echo "::warning::Reseam CLI returned $RESEAM_RELEASE_STATUS after publishing; downloaded index and bundle passed validation."
+          fi
 
           (
             cd "$RUNNER_TEMP/published"
