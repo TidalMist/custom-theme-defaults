@@ -43,7 +43,6 @@ internal object ApkZipEntryUpdater {
     fun updateJsonEntry(
         inputApk: File,
         outputApk: File,
-        entryName: String,
         changesJson: String,
     ): ApkZipUpdateResult {
         require(inputApk.isFile) { "Input APK does not exist: ${inputApk.absolutePath}" }
@@ -52,24 +51,38 @@ internal object ApkZipEntryUpdater {
         }
         outputApk.parentFile?.mkdirs()
 
+        if (!UniversalSettingsJsonEditor.hasChanges(changesJson)) {
+            FileInputStream(inputApk).use { source ->
+                FileOutputStream(outputApk).use { target -> source.copyTo(target) }
+            }
+            return ApkZipUpdateResult(emptyList())
+        }
+
         var pendingChanges: List<SettingValueChange> = emptyList()
+        var selectedEntryName: String
         try {
             RandomAccessFile(inputApk, "r").use { input ->
                 val parsed = readArchive(input)
-                val matches = parsed.entries.filter { it.name == entryName }
-                require(matches.size == 1) {
-                    "Expected exactly one Anddea settings asset '$entryName', found ${matches.size}."
+                val candidates = parsed.entries.filter {
+                    it.name.startsWith("assets/") && it.name.substringAfterLast('/') == "settings.json"
                 }
-                val entry = matches.single()
-
+                val matching = candidates.mapNotNull { candidate ->
+                    try {
+                        validateTargetEntry(candidate)
+                        val bytes = extractEntry(input, candidate, parsed.end.centralOffset)
+                        val json = bytes.toString(StandardCharsets.UTF_8)
+                        val edit = UniversalSettingsJsonEditor.applyChanges(json, changesJson)
+                        candidate to edit
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+                require(matching.size == 1) {
+                    "Expected exactly one assets/**/settings.json matching all configured keys and paths; found ${matching.size} among ${candidates.size} candidate(s)."
+                }
+                val (entry, edit) = matching.single()
+                selectedEntryName = entry.name
                 val currentBytes = extractEntry(input, entry, parsed.end.centralOffset)
-                val currentJson = currentBytes.toString(StandardCharsets.UTF_8)
-                val edit = UniversalSettingsJsonEditor.applyChanges(currentJson, changesJson)
-                if (edit.changes.isEmpty()) {
-                    input.seek(0)
-                    FileOutputStream(outputApk).use { output -> input.copyExactlyTo(output, input.length()) }
-                    return ApkZipUpdateResult(emptyList())
-                }
 
                 val editedBytes = edit.json.toByteArray(StandardCharsets.UTF_8)
                 require(editedBytes.size.toLong() <= MAX_U32) {
@@ -87,7 +100,7 @@ internal object ApkZipEntryUpdater {
             // Validate the completed ZIP and read its actual settings asset back.
             RandomAccessFile(outputApk, "r").use { output ->
                 val verifiedArchive = readArchive(output)
-                val verifiedEntry = verifiedArchive.entries.singleOrNull { it.name == entryName }
+                val verifiedEntry = verifiedArchive.entries.singleOrNull { it.name == selectedEntryName }
                     ?: error("Internal error: updated settings asset is missing from the resulting APK.")
                 val verifiedJson = extractEntry(
                     output,
@@ -193,18 +206,6 @@ internal object ApkZipEntryUpdater {
             val commentStart = extraStart + extraLength
             val commentBytes = central.copyOfRange(commentStart, commentStart + commentLength)
 
-            if (decodedName == "assets/reseam/rvx-patches/settings.json") {
-                require(compressedSize != MAX_U32 && uncompressedSize != MAX_U32 && localOffset != MAX_U32) {
-                    "The target settings asset uses ZIP64 and cannot be safely updated."
-                }
-                require(flags and 0x0001 == 0) {
-                    "The target settings asset is encrypted; refusing to edit it."
-                }
-                require(method == 0 || method == DEFLATE_METHOD) {
-                    "Unsupported compression method $method for '$decodedName'."
-                }
-            }
-
             entries += CentralEntry(
                 start = cursor,
                 end = recordEndLong.toInt(),
@@ -228,6 +229,18 @@ internal object ApkZipEntryUpdater {
         }
         require(cursor == central.size) { "ZIP central directory contains trailing bytes." }
         return entries
+    }
+
+    private fun validateTargetEntry(entry: CentralEntry) {
+        require(entry.compressedSize != MAX_U32 && entry.uncompressedSize != MAX_U32 && entry.localOffset != MAX_U32) {
+            "The settings asset '${entry.name}' uses ZIP64 and cannot be safely updated."
+        }
+        require(entry.flags and 0x0001 == 0) {
+            "The settings asset '${entry.name}' is encrypted; refusing to edit it."
+        }
+        require(entry.method == 0 || entry.method == DEFLATE_METHOD) {
+            "Unsupported compression method ${entry.method} for '${entry.name}'."
+        }
     }
 
     private fun extractEntry(
