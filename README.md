@@ -1,8 +1,27 @@
-# Universal Settings Editor
+# Reseam Settings Editor
 
-Универсальный Reseam-патч для изменения существующих значений в `assets/reseam/rvx-patches/settings.json` после применения Anddea/Morphe Settings for YouTube.
+Универсальный Reseam-патч для изменения существующих значений в `settings.json` внутри APK. Подходит для настроек, создаваемых Anddea/Morphe Settings for YouTube, и не привязан к конкретному имени bundle или расположению JSON-узла.
 
-## Конфигурация
+**Техническое имя опубликованного bundle:** `universal-settings-editor`. Оно намеренно сохранено: Reseam включает имя bundle в полную ссылку на патч (`bundle/patch-id`), поэтому менять его после публикации без миграции зависимостей нельзя.
+
+## Подключение
+
+Добавить bundle в конфигурацию сборщика:
+
+```toml
+reseam-bundles = ["anddea/revanced-patches", "TidalMist/reseam-settings-editor"]
+reseam-cli-version = "v1.4.1"
+patches-version = "dev"
+reseam-args = [
+  "--option", 'app.custom.settingseditor.editSettings.changes=[{"key":"morphe_dark_theme","path":"/default","value":"custom"},{"key":"morphe_light_theme","path":"/default","value":"custom"}]',
+]
+```
+
+В Reseam Manager bundle можно добавить через индекс релизов:
+
+[Добавить Reseam Settings Editor в Reseam Manager](https://github.com/TidalMist/reseam-settings-editor/releases/latest/download/patches.json)
+
+## Конфигурация патча
 
 Все изменения задаются одной опцией `changes` — JSON-массивом операций:
 
@@ -15,7 +34,8 @@
 - `value` — новое JSON-значение с сохранением типа: строка в кавычках, число без кавычек, boolean как `true`/`false`, массив или объект как JSON.
 - `expected` — необязательное старое значение; если оно не совпадает, весь набор отменяется.
 
-Пример:
+Пример с проверкой исходных значений:
+
 ```json
 [
   {"key":"morphe_dark_theme","path":"/default","expected":"stock","value":"custom"},
@@ -27,4 +47,4 @@
 
 Ровно одно совпадение key; только существующие узлы; до 200 операций; дубликаты и пересекающиеся изменения запрещены. Неизвестный путь, неверный JSON, несовпадение expected или ошибка проверки отменяют весь набор. Все операции проверяются до записи. APK заменяется только после успешного редактирования и повторного чтения ZIP-записи. Добавление и удаление полей не поддерживаются.
 
-Сначала Anddea/Morphe Settings for YouTube создаёт `settings.json`, затем включается `app.custom.settingseditor.editSettings`. Для новой настройки достаточно добавить операцию в `changes`; пересобирать bundle не нужно.
+Сначала Anddea/Morphe Settings for YouTube создаёт настройки в APK, затем применяется `app.custom.settingseditor.editSettings`. Для новой настройки достаточно добавить операцию в `changes`; пересобирать bundle не нужно.
