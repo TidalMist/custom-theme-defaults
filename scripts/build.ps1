@@ -11,14 +11,14 @@ $ToolsDir = Join-Path $ProjectRoot 'tools'
 $LocalDir = Join-Path $ProjectRoot '.local'
 New-Item -ItemType Directory -Force -Path $ToolsDir, $LocalDir | Out-Null
 
-$GradleVersion = '9.8.0'
-$GradleSha256 = 'bafd5ce9cfaea0fbccfdc8439a1ac42fbd4cd9c89dc9a988228d8a2639a58e6c'
+$GradleVersion = '9.9.4'
+$GradleSha256 = 'b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b'
 $GradleArchive = Join-Path $ToolsDir "gradle-$GradleVersion-bin.zip"
 $GradleHome = Join-Path $ToolsDir "gradle-$GradleVersion"
 $GradleExe = Join-Path $GradleHome 'bin\gradle.bat'
 $GradleUrl = "https://services.gradle.org/distributions/gradle-$GradleVersion-bin.zip"
 
-$ReseamVersion = '1.4.1'
+$ReseamVersion = '1.6.0'
 $ReseamExe = Join-Path $ToolsDir 'reseam.exe'
 $ReseamUrl = "https://cdn.reseam.app/engine/v$ReseamVersion/reseam-windows-x64.exe"
 
