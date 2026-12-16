@@ -56,7 +56,7 @@ jobs:
             exit 1
           fi
           if [[ -z "${RESEAM_SIGNING_PUBLIC_KEY:-}" ]]; then
-            echo "::error::Missing GitHub Actions secret RESEAM_SIGNING_PUBLIC_KEY."
+            echo "::error::Missing GitHub Actions variable RESEAM_SIGNING_PUBLIC_KEY."
             exit 1
           fi
           if [[ ! "$RESEAM_SIGNING_PUBLIC_KEY" =~ ^[0-9a-fA-F]{64}$ ]]; then
