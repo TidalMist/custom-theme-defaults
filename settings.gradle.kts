@@ -15,4 +15,4 @@ plugins {
     id("app.reseam.workspace") version "1.6.0"
 }
 
-rootProject.name = "custom-theme-defaults"
+rootProject.name = "universal-settings-editor"
