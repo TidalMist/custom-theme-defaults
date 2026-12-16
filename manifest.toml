@@ -1,5 +1,5 @@
 [bundle]
-name = "custom-theme-defaults"
-author = "Local custom patch"
-description = "Set Anddea YouTube dark and light theme defaults to Custom"
+name = "universal-settings-editor"
+author = "TidalMist"
+description = "Safely replace existing values in YouTube settings.json by key and JSON Pointer"
 format_version = 1
