@@ -96,10 +96,10 @@ jobs:
         run: |
           set -euo pipefail
           gradle --no-daemon bundle -PreleaseTag="$RELEASE_TAG"
-          test -s build/reseam/custom-theme-defaults.reseam
-          "$RUNNER_TEMP/reseam" bundle list build/reseam/custom-theme-defaults.reseam --trust "$RESEAM_PUBLIC_KEY"
+          test -s build/reseam/universal-settings-editor.reseam
+          "$RUNNER_TEMP/reseam" bundle list build/reseam/universal-settings-editor.reseam --trust "$RESEAM_PUBLIC_KEY"
           mkdir -p dist
-          cp build/reseam/custom-theme-defaults.reseam dist/
+          cp build/reseam/universal-settings-editor.reseam dist/
 
       - name: Publish official Reseam release and index
         env:
@@ -117,22 +117,22 @@ jobs:
           # downloaded assets after validating their index and bundle signature.
           set +e
           "$RUNNER_TEMP/reseam" release patches \
-            dist/custom-theme-defaults.reseam \
+            dist/universal-settings-editor.reseam \
             --tag "$RELEASE_TAG"
           RESEAM_RELEASE_STATUS=$?
           set -e
 
           mkdir -p "$RUNNER_TEMP/published"
           gh release download "$RELEASE_TAG" \
-            --pattern custom-theme-defaults.reseam \
+            --pattern universal-settings-editor.reseam \
             --pattern patches.json \
             --dir "$RUNNER_TEMP/published"
 
-          test -s "$RUNNER_TEMP/published/custom-theme-defaults.reseam"
+          test -s "$RUNNER_TEMP/published/universal-settings-editor.reseam"
           test -s "$RUNNER_TEMP/published/patches.json"
 
           # Do not accept stale release assets if the CLI failed before uploading.
-          if ! cmp -s dist/custom-theme-defaults.reseam "$RUNNER_TEMP/published/custom-theme-defaults.reseam"; then
+          if ! cmp -s dist/universal-settings-editor.reseam "$RUNNER_TEMP/published/universal-settings-editor.reseam"; then
             echo "::error::The downloaded release bundle does not match the bundle built in this run."
             exit 1
           fi
@@ -152,7 +152,7 @@ jobs:
           fi
 
           "$RUNNER_TEMP/reseam" bundle list \
-            "$RUNNER_TEMP/published/custom-theme-defaults.reseam" \
+            "$RUNNER_TEMP/published/universal-settings-editor.reseam" \
             --trust "$RESEAM_PUBLIC_KEY"
 
           if [[ "$RESEAM_RELEASE_STATUS" -ne 0 ]]; then
@@ -161,7 +161,7 @@ jobs:
 
           (
             cd "$RUNNER_TEMP/published"
-            sha256sum custom-theme-defaults.reseam patches.json > SHA256SUMS.txt
+            sha256sum universal-settings-editor.reseam patches.json > SHA256SUMS.txt
           )
           gh release upload "$RELEASE_TAG" \
             "$RUNNER_TEMP/published/SHA256SUMS.txt" \
@@ -169,6 +169,6 @@ jobs:
 
           # Remove the obsolete standalone public-key asset, if present.
           if gh release view "$RELEASE_TAG" --json assets \
-            --jq '.assets[].name' | grep -Fxq 'custom-theme-defaults.pubkey'; then
-            gh release delete-asset "$RELEASE_TAG" custom-theme-defaults.pubkey --yes
+            --jq '.assets[].name' | grep -Fxq 'universal-settings-editor.pubkey'; then
+            gh release delete-asset "$RELEASE_TAG" universal-settings-editor.pubkey --yes
           fi
