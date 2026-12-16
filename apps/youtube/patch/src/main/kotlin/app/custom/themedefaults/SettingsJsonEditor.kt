@@ -251,11 +251,11 @@ private class JsonParser(private val source: String) {
                         '"' -> value.append('"')
                         '\\' -> value.append('\\')
                         '/' -> value.append('/')
-                        'b' -> value.append('\${c}')
+                        'b' -> value.append('\b')
                         'f' -> value.append('\u000C')
-                        'n' -> value.append('\${c}')
-                        'r' -> value.append('\${c}')
-                        't' -> value.append('\${c}')
+                        'n' -> value.append('\n')
+                        'r' -> value.append('\r')
+                        't' -> value.append('\t')
                         'u' -> {
                             require(index + 4 <= source.length) { "Incomplete Unicode escape at offset $index." }
                             val code = source.substring(index, index + 4).toIntOrNull(16)
