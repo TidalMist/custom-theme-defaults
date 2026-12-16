@@ -1,0 +1,75 @@
+name: Verify patch bundle
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Configure Android SDK
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null
+          /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-36"
+
+      - name: Install Gradle 9.8.0
+        run: |
+          curl --fail --location --retry 3 https://services.gradle.org/distributions/gradle-9.8.0-bin.zip --output "$RUNNER_TEMP/gradle.zip"
+          echo "bafd5ce9cfaea0fbccfdc8439a1ac42fbd4cd9c89dc9a988228d8a2639a58e6c  $RUNNER_TEMP/gradle.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-9.8.0/bin" >> "$GITHUB_PATH"
+
+      - name: Install matching Reseam CLI
+        run: |
+          curl --fail --location --retry 3 \
+            "https://cdn.reseam.app/engine/v1.4.1/reseam-linux-x64" \
+            --output "$RUNNER_TEMP/reseam"
+          chmod +x "$RUNNER_TEMP/reseam"
+          "$RUNNER_TEMP/reseam" --version
+
+      - name: Generate temporary validation key
+        id: signing
+        run: |
+          umask 077
+          "$RUNNER_TEMP/reseam" bundle keygen --out "$RUNNER_TEMP/bundle-signing.key" | tee "$RUNNER_TEMP/keygen.txt"
+          PUBLIC_KEY="$(sed -n 's/.*public key (hex): *//p' "$RUNNER_TEMP/keygen.txt" | tail -n 1)"
+          test "${#PUBLIC_KEY}" -eq 64
+          echo "public_key=$PUBLIC_KEY" >> "$GITHUB_OUTPUT"
+
+      - name: Build and validate bundle
+        env:
+          RESEAM_BIN: ${{ runner.temp }}/reseam
+          RESEAM_BUNDLE_KEY: ${{ runner.temp }}/bundle-signing.key
+        run: |
+          set -euo pipefail
+          gradle --no-daemon bundle
+          test -s build/reseam/custom-theme-defaults.reseam
+          "$RUNNER_TEMP/reseam" bundle list build/reseam/custom-theme-defaults.reseam --trust "${{ steps.signing.outputs.public_key }}"
+          mkdir -p dist
+          cp build/reseam/custom-theme-defaults.reseam dist/
+          printf '%s\n' "${{ steps.signing.outputs.public_key }}" > dist/custom-theme-defaults.pubkey
+          sha256sum dist/* > dist/SHA256SUMS.txt
+
+      - name: Upload validation bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: custom-theme-defaults-validation
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
