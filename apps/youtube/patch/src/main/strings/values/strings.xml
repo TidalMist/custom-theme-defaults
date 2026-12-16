@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="set_custom_theme_defaults">Set custom theme defaults</string>
-    <string name="set_custom_theme_defaults_description">Sets both Anddea YouTube dark and light theme defaults to Custom.</string>
+    <string name="set_custom_theme_defaults">Set theme defaults</string>
+    <string name="set_custom_theme_defaults_description">Sets the default values for Anddea YouTube dark and light theme settings.</string>
+    <string name="dark_theme_default_title">Dark theme default</string>
+    <string name="dark_theme_default_description">Value to use as the default for the dark theme setting.</string>
+    <string name="light_theme_default_title">Light theme default</string>
+    <string name="light_theme_default_description">Value to use as the default for the light theme setting.</string>
 </resources>
