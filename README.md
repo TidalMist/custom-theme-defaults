@@ -55,25 +55,25 @@ build\reseam\custom-theme-defaults.reseam
 
 GitHub Actions использует **ту же пару Ed25519-ключей**, что и локальная сборка. Поэтому повторные сборки сохраняют один и тот же signer, и опубликованный публичный ключ остаётся постоянным.
 
-Один раз создай ключ локально, запустив `.\\scripts\\build.ps1`. Скрипт создаст:
+Один раз создай ключ локально, запустив `.\scripts\build.ps1`. Скрипт создаст:
 
-- `.local\\bundle-signing.key` — приватный ключ (не публиковать и не отправлять в репозиторий).
-- `.local\\custom-public-key.txt` — публичный ключ в hex.
+- `.local\bundle-signing.key` — приватный ключ (не публиковать и не отправлять в репозиторий).
+- `.local\custom-public-key.txt` — публичный ключ в hex.
 
 Затем в репозитории GitHub открой **Settings → Secrets and variables → Actions → New repository secret** и создай два секрета:
 
 | Name | Value |
 |---|---|
-| `RESEAM_SIGNING_PRIVATE_KEY` | Base64 от байтов файла `.local\\bundle-signing.key` |
-| `RESEAM_SIGNING_PUBLIC_KEY` | Полное содержимое `.local\\custom-public-key.txt` (64 hex-символа) |
+| `RESEAM_SIGNING_PRIVATE_KEY` | Base64 от байтов файла `.local\bundle-signing.key` |
+| `RESEAM_SIGNING_PUBLIC_KEY` | Полное содержимое `.local\custom-public-key.txt` (64 hex-символа) |
 
 Base64 для приватного ключа можно получить в PowerShell:
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes(".local\\bundle-signing.key"))
+[Convert]::ToBase64String([IO.File]::ReadAllBytes(".local\bundle-signing.key"))
 ```
 
-Скопируй всю выведенную строку в `RESEAM_SIGNING_PRIVATE_KEY`. В `RESEAM_SIGNING_PUBLIC_KEY` вставь hex-строку из `.local\\custom-public-key.txt`.
+Скопируй всю выведенную строку в `RESEAM_SIGNING_PRIVATE_KEY`. В `RESEAM_SIGNING_PUBLIC_KEY` вставь hex-строку из `.local\custom-public-key.txt`.
 
 **Не добавляй приватный ключ в репозиторий, Releases или Actions artifacts.** Не используй для этого ключ подписи APK — это отдельный ключ.
 
