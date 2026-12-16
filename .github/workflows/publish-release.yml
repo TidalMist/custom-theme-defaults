@@ -125,12 +125,19 @@ jobs:
           test -s "$RUNNER_TEMP/published/custom-theme-defaults.reseam"
           test -s "$RUNNER_TEMP/published/patches.json"
 
-          jq -e --arg tag "$RELEASE_TAG" '
+          # The bundle version is normalized by Gradle: tag v1.0.0 becomes 1.0.0.
+          INDEX_VERSION="${RELEASE_TAG#v}"
+
+          if ! jq -e --arg version "$INDEX_VERSION" '
             (.bundle.public_key | strings | test("^[0-9a-fA-F]{64}$")) and
             (.releases | type == "array" and length > 0) and
-            ([.releases[] | select(.version == $tag)] | length == 1) and
-            ([.releases[] | select(.version == $tag)][0].patches | type == "array" and length > 0)
-          ' "$RUNNER_TEMP/published/patches.json" >/dev/null
+            ([.releases[] | select(.version == $version)] | length == 1) and
+            ([.releases[] | select(.version == $version)][0].patches | type == "array" and length > 0)
+          ' "$RUNNER_TEMP/published/patches.json" >/dev/null; then
+            echo "::error::The published patches.json does not contain the expected release version '$INDEX_VERSION' with a non-empty patch catalog."
+            jq '{bundle, releases: [.releases[]? | {version, download_url, patch_count: ((.patches // []) | length)}]}' "$RUNNER_TEMP/published/patches.json"
+            exit 1
+          fi
 
           "$RUNNER_TEMP/reseam" bundle list \
             "$RUNNER_TEMP/published/custom-theme-defaults.reseam" \
