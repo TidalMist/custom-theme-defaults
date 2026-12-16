@@ -7,7 +7,10 @@ param(
 
     [string]$SigningKeyPath,
     [string]$CertificatePath,
-    [string]$KeystorePath
+    [string]$KeystorePath,
+
+    [string]$DarkThemeDefault = 'custom',
+    [string]$LightThemeDefault = 'custom'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,6 +40,8 @@ $Arguments = @(
     '--bundle', $OurBundle,
     '--trust', $OurPublicKey,
     '--enable', 'app.custom.themedefaults.setCustomThemeDefaults',
+    '--option', "app.custom.themedefaults.setCustomThemeDefaults.dark_theme=$DarkThemeDefault",
+    '--option', "app.custom.themedefaults.setCustomThemeDefaults.light_theme=$LightThemeDefault",
     '--output', $OutputPath
 )
 
