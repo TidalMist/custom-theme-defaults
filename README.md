@@ -93,7 +93,17 @@ Workflow больше не генерирует временную пару. Е�
 .\scripts\patch.ps1 .\youtube-already-patched-by-anddea.apk
 ```
 
-По умолчанию обе темы устанавливаются в `custom`, а ключи поиска — `morphe_dark_theme` и `morphe_light_theme`. Все четыре параметра можно переопределить отдельно:\n\n```powershell\n.\\scripts\\patch.ps1 .\\youtube-already-patched-by-anddea.apk `\n  -DarkThemeDefault material_you_neutral `\n  -LightThemeDefault custom\n```\n\nРезультат будет рядом с исходным APK и получит суффикс `-custom-theme.apk`.
+По умолчанию обе темы устанавливаются в `custom`, а ключи поиска — `morphe_dark_theme` и `morphe_light_theme`. Все четыре параметра можно переопределить отдельно:
+
+```powershell
+.\scripts\patch.ps1 .\youtube-already-patched-by-anddea.apk `
+  -DarkThemeDefault material_you_neutral `
+  -LightThemeDefault custom `
+  -DarkThemeKey morphe_dark_theme `
+  -LightThemeKey morphe_light_theme
+```
+
+Результат будет рядом с исходным APK и получит суффикс `-custom-theme.apk`.
 
 Вызов CLI использует только наш bundle и наш доверенный ключ:
 
