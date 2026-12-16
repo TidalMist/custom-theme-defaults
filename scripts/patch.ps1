@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Cli = Join-Path $ProjectRoot 'tools\reseam.exe'
-$OurBundle = Join-Path $ProjectRoot 'build\reseam\universal-settings-editor.reseam'
+$OurBundle = Join-Path $ProjectRoot 'build\reseam\reseam-settings-editor.reseam'
 $OurKeyFile = Join-Path $ProjectRoot '.local\custom-public-key.txt'
 
 if (-not (Test-Path $ApkPath)) { throw "APK not found: $ApkPath" }
@@ -25,15 +25,13 @@ if (-not (Test-Path $OurKeyFile)) { throw 'Custom bundle public key is missing. 
 
 $ApkPath = (Resolve-Path $ApkPath).Path
 if (-not $OutputPath) {
-    $OutputPath = Join-Path (Split-Path $ApkPath -Parent) (([IO.Path]::GetFileNameWithoutExtension($ApkPath)) + '-universal-settings-editor.apk')
+    $OutputPath = Join-Path (Split-Path $ApkPath -Parent) (([IO.Path]::GetFileNameWithoutExtension($ApkPath)) + '-reseam-settings-editor.apk')
 }
 $OutputPath = [IO.Path]::GetFullPath($OutputPath)
 if ($OutputPath -eq $ApkPath) { throw 'OutputPath must not be the same as the input APK.' }
 if (Test-Path $OutputPath) { throw "Output already exists; choose another path: $OutputPath" }
 $OurPublicKey = (Get-Content -LiteralPath $OurKeyFile -Raw).Trim()
 
-# The input APK must already have been patched by Anddea Settings for YouTube.
-# The upstream bundle is deliberately not included or invoked from this project.
 $Arguments = @(
     'patch', $ApkPath,
     '--bundle', $OurBundle,
