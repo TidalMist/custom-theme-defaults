@@ -9,14 +9,7 @@ param(
     [string]$CertificatePath,
     [string]$KeystorePath,
 
-    [string]$DarkThemeDefault = 'custom',
-    [string]$LightThemeDefault = 'custom',
-    [string]$DarkThemeKey = 'morphe_dark_theme',
-    [string]$LightThemeKey = 'morphe_light_theme',
-    [string]$DarkThemeColor = '',
-    [string]$LightThemeColor = '',
-    [string]$DarkThemeColorKey = 'morphe_dark_theme_custom_color',
-    [string]$LightThemeColorKey = 'morphe_light_theme_custom_color'
+    [string]$ChangesJson = '[]'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,7 +25,7 @@ if (-not (Test-Path $OurKeyFile)) { throw 'Custom bundle public key is missing. 
 
 $ApkPath = (Resolve-Path $ApkPath).Path
 if (-not $OutputPath) {
-    $OutputPath = Join-Path (Split-Path $ApkPath -Parent) (([IO.Path]::GetFileNameWithoutExtension($ApkPath)) + '-custom-theme.apk')
+    $OutputPath = Join-Path (Split-Path $ApkPath -Parent) (([IO.Path]::GetFileNameWithoutExtension($ApkPath)) + '-universal-settings-editor.apk')
 }
 $OutputPath = [IO.Path]::GetFullPath($OutputPath)
 if ($OutputPath -eq $ApkPath) { throw 'OutputPath must not be the same as the input APK.' }
