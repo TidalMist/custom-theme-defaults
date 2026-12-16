@@ -1,5 +1,5 @@
 [bundle]
-name = "universal-settings-editor"
+name = "reseam-settings-editor"
 author = "TidalMist"
 description = "Safely replace existing values in YouTube settings.json by key and JSON Pointer"
 format_version = 1
