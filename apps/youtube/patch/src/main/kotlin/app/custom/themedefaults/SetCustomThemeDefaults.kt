@@ -40,6 +40,30 @@ val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) 
         description = ThemeDefaultsStrings.lightThemeKeyDescription,
         default = "morphe_light_theme",
     )
+    val darkThemeColorDefault = stringOption(
+        key = "dark_theme_custom_color",
+        title = ThemeDefaultsStrings.darkThemeColorTitle,
+        description = ThemeDefaultsStrings.darkThemeColorDescription,
+        default = "",
+    )
+    val lightThemeColorDefault = stringOption(
+        key = "light_theme_custom_color",
+        title = ThemeDefaultsStrings.lightThemeColorTitle,
+        description = ThemeDefaultsStrings.lightThemeColorDescription,
+        default = "",
+    )
+    val darkThemeColorKey = stringOption(
+        key = "dark_theme_custom_color_key",
+        title = ThemeDefaultsStrings.darkThemeColorKeyTitle,
+        description = ThemeDefaultsStrings.darkThemeColorKeyDescription,
+        default = "morphe_dark_theme_custom_color",
+    )
+    val lightThemeColorKey = stringOption(
+        key = "light_theme_custom_color_key",
+        title = ThemeDefaultsStrings.lightThemeColorKeyTitle,
+        description = ThemeDefaultsStrings.lightThemeColorKeyDescription,
+        default = "morphe_light_theme_custom_color",
+    )
 
     afterWrite {
         try {
@@ -47,6 +71,10 @@ val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) 
             val lightValue = options[lightThemeDefault]
             val darkKey = options[darkThemeKey]
             val lightKey = options[lightThemeKey]
+            val darkColor = options[darkThemeColorDefault]
+            val lightColor = options[lightThemeColorDefault]
+            val darkColorKey = options[darkThemeColorKey]
+            val lightColorKey = options[lightThemeColorKey]
 
             val inputApk = output.file
             val replacementApk = tempFile("custom-theme-defaults.apk")
@@ -58,6 +86,10 @@ val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) 
                 lightThemeDefault = lightValue,
                 darkThemeKey = darkKey,
                 lightThemeKey = lightKey,
+                darkThemeColorHex = darkColor,
+                lightThemeColorHex = lightColor,
+                darkThemeColorKey = darkColorKey,
+                lightThemeColorKey = lightColorKey,
             )
 
             // Replace the APK only after every parsing, ZIP, and verification
@@ -68,7 +100,9 @@ val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) 
             }
             log.info(
                 "Updated ${result.changes.size} YouTube theme default(s): " +
-                    "dark='$darkKey:$darkValue', light='$lightKey:$lightValue'.",
+                    "dark='$darkKey:$darkValue', light='$lightKey:$lightValue', " +
+                    "darkColor='${darkColorKey}:${darkColor.ifBlank { "unchanged" }}', " +
+                    "lightColor='${lightColorKey}:${lightColor.ifBlank { "unchanged" }}'.",
             )
         } catch (failure: Exception) {
             log.info(

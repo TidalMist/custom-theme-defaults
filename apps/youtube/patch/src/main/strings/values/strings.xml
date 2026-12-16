@@ -10,4 +10,12 @@
     <string name="dark_theme_key_description">JSON setting key to locate the dark theme setting.</string>
     <string name="light_theme_key_title">Light theme setting key</string>
     <string name="light_theme_key_description">JSON setting key to locate the light theme setting.</string>
+    <string name="dark_theme_color_title">Dark custom theme color (ARGB hex)</string>
+    <string name="dark_theme_color_description">Optional 8-digit ARGB hex color, for example ff000000. Leave empty to preserve the existing default.</string>
+    <string name="light_theme_color_title">Light custom theme color (ARGB hex)</string>
+    <string name="light_theme_color_description">Optional 8-digit ARGB hex color, for example ffffffff. Leave empty to preserve the existing default.</string>
+    <string name="dark_theme_color_key_title">Dark custom color setting key</string>
+    <string name="dark_theme_color_key_description">JSON setting key for the dark custom theme color.</string>
+    <string name="light_theme_color_key_title">Light custom color setting key</string>
+    <string name="light_theme_color_key_description">JSON setting key for the light custom theme color.</string>
 </resources>

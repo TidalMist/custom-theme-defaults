@@ -24,11 +24,15 @@ internal object SettingsJsonEditor {
         lightThemeDefault: String,
         darkThemeKey: String,
         lightThemeKey: String,
+        darkThemeColorHex: String = "",
+        lightThemeColorHex: String = "",
+        darkThemeColorKey: String = "morphe_dark_theme_custom_color",
+        lightThemeColorKey: String = "morphe_light_theme_custom_color",
     ): SettingsJsonEdit {
-        require(darkThemeKey.isNotBlank()) { "Dark theme setting key must not be blank." }
-        require(lightThemeKey.isNotBlank()) { "Light theme setting key must not be blank." }
-        require(darkThemeKey != lightThemeKey) {
-            "Dark and light theme setting keys must be different."
+        val allKeys = listOf(darkThemeKey, lightThemeKey, darkThemeColorKey, lightThemeColorKey)
+        require(allKeys.all { it.isNotBlank() }) { "Setting keys must not be blank." }
+        require(allKeys.distinct().size == allKeys.size) {
+            "Dark/light theme and custom-color setting keys must all be different."
         }
         val requestedDefaults = linkedMapOf(
             darkThemeKey to darkThemeDefault,
@@ -80,6 +84,35 @@ internal object SettingsJsonEditor {
             }
         }
 
+
+        val optionalColors = listOf(
+            Triple(darkThemeColorKey, darkThemeColorHex, "dark"),
+            Triple(lightThemeColorKey, lightThemeColorHex, "light"),
+        )
+        for ((settingKey, hexValue, themeName) in optionalColors) {
+            if (hexValue.isBlank()) continue
+
+            val decimalValue = parseArgbHex(hexValue)
+            val matches = objects.filter { obj -> obj.stringProperty("key") == settingKey }
+            require(matches.size == 1) {
+                "Expected exactly one '$settingKey' color setting object, found ${matches.size}."
+            }
+
+            val setting = matches.single()
+            require(setting.stringProperty("type") == "color") {
+                "'$settingKey' is not a color setting."
+            }
+            val defaultValue = setting.singleProperty("default")
+            require(defaultValue.kind == JsonKind.NUMBER) {
+                "'$settingKey'.default is not a JSON number."
+            }
+            val oldValue = source.substring(defaultValue.start, defaultValue.end)
+            if (oldValue != decimalValue) {
+                replacements += Replacement(defaultValue.start, defaultValue.end, decimalValue)
+                changes += SettingDefaultChange(settingKey, oldValue, decimalValue)
+            }
+        }
+
         if (replacements.isEmpty()) {
             return SettingsJsonEdit(source, emptyList())
         }
@@ -100,8 +133,27 @@ internal object SettingsJsonEditor {
                 "Post-edit verification failed for '$key'."
             }
         }
+        for ((key, hexValue, _) in optionalColors) {
+            if (hexValue.isBlank()) continue
+            val expected = parseArgbHex(hexValue)
+            val setting = verifiedObjects.single { it.stringProperty("key") == key }
+            val defaultValue = setting.singleProperty("default")
+            require(defaultValue.kind == JsonKind.NUMBER &&
+                edited.toString().substring(defaultValue.start, defaultValue.end) == expected
+            ) {
+                "Post-edit verification failed for color setting '$key'."
+            }
+        }
 
         return SettingsJsonEdit(edited.toString(), changes)
+    }
+
+    private fun parseArgbHex(input: String): String {
+        val normalized = input.trim().removePrefix("#")
+        require(normalized.matches(Regex("[0-9a-fA-F]{8}"))) {
+            "Invalid ARGB color '$input'. Use exactly 8 hexadecimal digits, for example ff000000."
+        }
+        return normalized.toLong(16).toString()
     }
 
     private fun encodeJsonString(value: String): String = buildString {

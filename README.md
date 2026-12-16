@@ -1,6 +1,6 @@
 # Custom Theme Defaults for Anddea / Reseam
 
-Отдельный Reseam-патч, который после применения Anddea **Settings for YouTube** меняет только два значения в `assets/reseam/rvx-patches/settings.json`. Имена JSON-ключей и значения по умолчанию задаются независимо четырьмя опциями:
+Отдельный Reseam-патч, который после применения Anddea **Settings for YouTube** меняет только два значения в `assets/reseam/rvx-patches/settings.json`. Имена JSON-ключей и значения по умолчанию задаются независимо. Для custom-цветов есть дополнительные опции: они пустые по умолчанию и не меняют исходные значения, пока явно не заданы. Цвет вводится как 8 hex-цифр в формате ARGB (например, `ff000000`); патч преобразует его в unsigned decimal JSON number. Ключи цветовых настроек также можно переопределить.
 
 | Setting key | Было в загруженном `settings.json` | Станет |
 |---|---:|---:|
@@ -93,14 +93,18 @@ Workflow больше не генерирует временную пару. Е�
 .\scripts\patch.ps1 .\youtube-already-patched-by-anddea.apk
 ```
 
-По умолчанию обе темы устанавливаются в `custom`, а ключи поиска — `morphe_dark_theme` и `morphe_light_theme`. Все четыре параметра можно переопределить отдельно:
+По умолчанию обе темы устанавливаются в `custom`, а ключи поиска — `morphe_dark_theme` и `morphe_light_theme`. Все параметры можно переопределить отдельно:
 
 ```powershell
 .\scripts\patch.ps1 .\youtube-already-patched-by-anddea.apk `
   -DarkThemeDefault material_you_neutral `
   -LightThemeDefault custom `
   -DarkThemeKey morphe_dark_theme `
-  -LightThemeKey morphe_light_theme
+  -LightThemeKey morphe_light_theme `
+  -DarkThemeColor ff000000 `
+  -LightThemeColor ffffffff `
+  -DarkThemeColorKey morphe_dark_theme_custom_color `
+  -LightThemeColorKey morphe_light_theme_custom_color
 ```
 
 Результат будет рядом с исходным APK и получит суффикс `-custom-theme.apk`.

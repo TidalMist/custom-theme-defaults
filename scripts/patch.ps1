@@ -12,7 +12,11 @@ param(
     [string]$DarkThemeDefault = 'custom',
     [string]$LightThemeDefault = 'custom',
     [string]$DarkThemeKey = 'morphe_dark_theme',
-    [string]$LightThemeKey = 'morphe_light_theme'
+    [string]$LightThemeKey = 'morphe_light_theme',
+    [string]$DarkThemeColor = '',
+    [string]$LightThemeColor = '',
+    [string]$DarkThemeColorKey = 'morphe_dark_theme_custom_color',
+    [string]$LightThemeColorKey = 'morphe_light_theme_custom_color'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,6 +50,10 @@ $Arguments = @(
     '--option', "app.custom.themedefaults.setCustomThemeDefaults.light_theme=$LightThemeDefault",
     '--option', "app.custom.themedefaults.setCustomThemeDefaults.dark_theme_key=$DarkThemeKey",
     '--option', "app.custom.themedefaults.setCustomThemeDefaults.light_theme_key=$LightThemeKey",
+    '--option', "app.custom.themedefaults.setCustomThemeDefaults.dark_theme_custom_color=$DarkThemeColor",
+    '--option', "app.custom.themedefaults.setCustomThemeDefaults.light_theme_custom_color=$LightThemeColor",
+    '--option', "app.custom.themedefaults.setCustomThemeDefaults.dark_theme_custom_color_key=$DarkThemeColorKey",
+    '--option', "app.custom.themedefaults.setCustomThemeDefaults.light_theme_custom_color_key=$LightThemeColorKey",
     '--output', $OutputPath
 )
 
