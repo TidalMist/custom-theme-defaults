@@ -87,8 +87,8 @@ internal object UniversalSettingsJsonEditor {
         return node
     }
     private fun canonical(source: String, node: JsonNode): String = when (node.kind) {
-        JsonKind.OBJECT -> node.fields.orEmpty().sortedBy { it.first }.joinToString("{", "}") { encodeString(it.first) + ":" + canonical(source, it.second) }
-        JsonKind.ARRAY -> node.items.orEmpty().joinToString("[", "]") { canonical(source, it) }
+        JsonKind.OBJECT -> node.fields.orEmpty().sortedBy { it.first }.joinToString(separator = ",", prefix = "{", postfix = "}") { encodeString(it.first) + ":" + canonical(source, it.second) }
+        JsonKind.ARRAY -> node.items.orEmpty().joinToString(separator = ",", prefix = "[", postfix = "]") { canonical(source, it) }
         JsonKind.STRING -> encodeString(node.stringValue.orEmpty())
         else -> source.substring(node.start, node.end)
     }
