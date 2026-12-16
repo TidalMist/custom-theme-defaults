@@ -6,15 +6,9 @@ import app.reseam.patch.patch
 /**
  * Changes only the default values of Anddea's dark and light theme settings.
  *
- * This patch is intentionally independent from the Anddea bundle. The bundle
- * order is managed by the caller (for example, jhc-reseam-sync): Anddea's
- * Settings for YouTube must run before this patch so its settings.json exists.
- *
- * The edit is made in afterWrite because the settings host serializes its JSON
- * only after all settings contributions have been registered.
- *
- * If this patch's own post-processing cannot safely recognize or update the
- * generated settings asset, it logs a warning and leaves the APK unchanged.
+ * The Anddea Settings for YouTube patch must run before this patch so its
+ * settings.json exists. If either requested value is not offered by the
+ * corresponding setting, the patch safely skips its own edit.
  */
 val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) {
     description(ThemeDefaultsStrings.setCustomThemeDefaultsDescription)
@@ -22,23 +16,44 @@ val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) 
         CompatiblePackage(name = "com.google.android.youtube"),
     )
 
+    val darkThemeDefault = stringOption(
+        key = "dark_theme",
+        title = ThemeDefaultsStrings.darkThemeDefaultTitle,
+        description = ThemeDefaultsStrings.darkThemeDefaultDescription,
+        default = "custom",
+    )
+    val lightThemeDefault = stringOption(
+        key = "light_theme",
+        title = ThemeDefaultsStrings.lightThemeDefaultTitle,
+        description = ThemeDefaultsStrings.lightThemeDefaultDescription,
+        default = "custom",
+    )
+
     afterWrite {
         try {
+            val darkValue = options[darkThemeDefault]
+            val lightValue = options[lightThemeDefault]
+
             val inputApk = output.file
             val replacementApk = tempFile("custom-theme-defaults.apk")
             val result = ApkZipEntryUpdater.updateJsonEntry(
                 inputApk = inputApk,
                 outputApk = replacementApk,
                 entryName = "assets/reseam/rvx-patches/settings.json",
+                darkThemeDefault = darkValue,
+                lightThemeDefault = lightValue,
             )
 
             // Replace the APK only after every parsing, ZIP, and verification
             // check succeeds. On failure, the original output remains intact.
             output.replace(replacementApk)
             result.changes.forEach { change ->
-                log.info("${change.key}: default '${change.oldValue}' -> 'custom'")
+                log.info("${change.key}: default '${change.oldValue}' -> '${change.newValue}'")
             }
-            log.info("Updated ${result.changes.size} YouTube theme default(s) in settings.json.")
+            log.info(
+                "Updated ${result.changes.size} YouTube theme default(s): " +
+                    "dark='$darkValue', light='$lightValue'.",
+            )
         } catch (failure: Exception) {
             log.info(
                 "WARNING: Custom Theme Defaults was skipped; the APK is unchanged by this patch. " +
