@@ -82,7 +82,11 @@ internal object ApkZipEntryUpdater {
                 }
                 val (entry, edit) = matching.single()
                 selectedEntryName = entry.name
-                val currentBytes = extractEntry(input, entry, parsed.end.centralOffset)
+                if (edit.changes.isEmpty()) {
+                    input.seek(0)
+                    FileOutputStream(outputApk).use { output -> input.copyExactlyTo(output, input.length()) }
+                    return ApkZipUpdateResult(emptyList())
+                }
 
                 val editedBytes = edit.json.toByteArray(StandardCharsets.UTF_8)
                 require(editedBytes.size.toLong() <= MAX_U32) {
