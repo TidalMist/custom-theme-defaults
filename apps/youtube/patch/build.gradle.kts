@@ -1,3 +1,3 @@
 reseamStrings {
-    objectName = "app.custom.themedefaults.ThemeDefaultsStrings"
+    objectName = "app.custom.settingseditor.SettingsEditorStrings"
 }
