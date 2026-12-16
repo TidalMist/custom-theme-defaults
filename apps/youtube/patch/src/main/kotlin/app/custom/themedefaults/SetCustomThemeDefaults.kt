@@ -4,7 +4,7 @@ import app.reseam.patch.CompatiblePackage
 import app.reseam.patch.patch
 
 /**
- * Changes only the default values of Anddea's dark and light theme settings.
+ * Changes Anddea's dark/light theme defaults and optionally their custom colors.
  *
  * The Anddea Settings for YouTube patch must run before this patch so its
  * settings.json exists. If either requested value is not offered by the

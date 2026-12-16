@@ -13,8 +13,8 @@ internal data class SettingsJsonEdit(
 )
 
 /**
- * Minimal structural JSON parser used to locate the two setting objects.
- * It records token offsets so we can replace only the default string tokens,
+ * Minimal structural JSON parser used to locate the theme and optional custom-color setting objects.
+ * It records token offsets so we can replace only the relevant default tokens,
  * without reserializing (and reformatting) the 1 MB settings file.
  */
 internal object SettingsJsonEditor {
