@@ -18,7 +18,6 @@ val editSettings = patch(SettingsEditorStrings.editSettings) {
             val result = ApkZipEntryUpdater.updateJsonEntry(
                 inputApk = output.file,
                 outputApk = replacementApk,
-                entryName = "assets/reseam/rvx-patches/settings.json",
                 changesJson = options[changes],
             )
             output.replace(replacementApk)
