@@ -10,7 +10,7 @@ internal object UniversalSettingsJsonEditor {
         val config = JsonParser(changesJson).parse()
         require(config.kind == JsonKind.ARRAY) { "The changes option must be a JSON array." }
         val operations = config.items.orEmpty()
-        require(operations.isNotEmpty()) { "No changes were configured." }
+        if (operations.isEmpty()) return SettingsEdit(source, emptyList())
         require(operations.size <= 200) { "At most 200 changes are allowed per patch." }
         val objects = mutableListOf<JsonNode>()
         collectObjects(root, objects)
