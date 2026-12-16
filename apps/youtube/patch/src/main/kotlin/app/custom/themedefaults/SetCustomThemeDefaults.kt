@@ -1,21 +1,20 @@
 package app.custom.themedefaults
 
-import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.reseam.patch.CompatiblePackage
 import app.reseam.patch.patch
 
 /**
  * Changes only the default values of Anddea's dark and light theme settings.
  *
- * The Settings for YouTube patch is a hard dependency: it creates the settings
- * asset that this patch edits. The edit is made in afterWrite because the
- * settings host serializes its JSON only after all settings contributions
- * have been registered.
+ * This patch is intentionally independent from the Anddea bundle. The bundle
+ * order is managed by the caller (for example, jhc-reseam-sync): Anddea's
+ * Settings for YouTube must run before this patch so its settings.json exists.
+ *
+ * The edit is made in afterWrite because the settings host serializes its JSON
+ * only after all settings contributions have been registered.
  *
  * If this patch's own post-processing cannot safely recognize or update the
  * generated settings asset, it logs a warning and leaves the APK unchanged.
- * Failures in the required Anddea settingsPatch are not caught here: Reseam
- * still treats those as patch failures.
  */
 val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) {
     description(ThemeDefaultsStrings.setCustomThemeDefaultsDescription)
@@ -32,7 +31,6 @@ val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) 
             ),
         ),
     )
-    dependsOn(settingsPatch)
 
     afterWrite {
         try {
