@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to create or update (for example: v1.0.0)"
+        description: "Release tag to create or update (for example: v2.0.1)"
         required: true
         type: string
 
@@ -96,10 +96,10 @@ jobs:
         run: |
           set -euo pipefail
           gradle --no-daemon bundle -PreleaseTag="$RELEASE_TAG"
-          test -s build/reseam/universal-settings-editor.reseam
-          "$RUNNER_TEMP/reseam" bundle list build/reseam/universal-settings-editor.reseam --trust "$RESEAM_PUBLIC_KEY"
+          test -s build/reseam/reseam-settings-editor.reseam
+          "$RUNNER_TEMP/reseam" bundle list build/reseam/reseam-settings-editor.reseam --trust "$RESEAM_PUBLIC_KEY"
           mkdir -p dist
-          cp build/reseam/universal-settings-editor.reseam dist/
+          cp build/reseam/reseam-settings-editor.reseam dist/
 
       - name: Ensure release tag exists on the selected branch commit
         env:
@@ -107,12 +107,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Annotated tags need an identity; configure it locally for this job only.
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Reseam derives release notes with git log <tag>, so the tag must
-          # exist locally and on the remote before release patches is called.
           if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" >/dev/null 2>&1; then
             git fetch origin "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
             TAG_COMMIT="$(git rev-list -n 1 "$RELEASE_TAG")"
@@ -133,15 +130,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          # The CLI matching plugin 1.6.0 uses "release patches", not "publish patches".
-          # It reads the previous patches.json, preserves release history, and publishes
-          # the bundle plus the official index to the GitHub Release.
-          # Reseam CLI 1.6.0 can return exit code 1 after the forge release
-          # has already been published. Capture the status, then trust only the
-          # downloaded assets after validating their index and bundle signature.
           set +e
           "$RUNNER_TEMP/reseam" release patches \
-            dist/universal-settings-editor.reseam \
+            dist/reseam-settings-editor.reseam \
             --tag "$RELEASE_TAG" \
             --homepage "https://github.com/TidalMist/reseam-settings-editor"
           RESEAM_RELEASE_STATUS=$?
@@ -149,20 +140,18 @@ jobs:
 
           mkdir -p "$RUNNER_TEMP/published"
           gh release download "$RELEASE_TAG" \
-            --pattern universal-settings-editor.reseam \
+            --pattern reseam-settings-editor.reseam \
             --pattern patches.json \
             --dir "$RUNNER_TEMP/published"
 
-          test -s "$RUNNER_TEMP/published/universal-settings-editor.reseam"
+          test -s "$RUNNER_TEMP/published/reseam-settings-editor.reseam"
           test -s "$RUNNER_TEMP/published/patches.json"
 
-          # Do not accept stale release assets if the CLI failed before uploading.
-          if ! cmp -s dist/universal-settings-editor.reseam "$RUNNER_TEMP/published/universal-settings-editor.reseam"; then
+          if ! cmp -s dist/reseam-settings-editor.reseam "$RUNNER_TEMP/published/reseam-settings-editor.reseam"; then
             echo "::error::The downloaded release bundle does not match the bundle built in this run."
             exit 1
           fi
 
-          # The bundle version is normalized by Gradle: tag v1.0.0 becomes 1.0.0.
           INDEX_VERSION="${RELEASE_TAG#v}"
 
           if ! jq -e --arg version "$INDEX_VERSION" --arg public_key "$RESEAM_PUBLIC_KEY" '
@@ -177,7 +166,7 @@ jobs:
           fi
 
           "$RUNNER_TEMP/reseam" bundle list \
-            "$RUNNER_TEMP/published/universal-settings-editor.reseam" \
+            "$RUNNER_TEMP/published/reseam-settings-editor.reseam" \
             --trust "$RESEAM_PUBLIC_KEY"
 
           if [[ "$RESEAM_RELEASE_STATUS" -ne 0 ]]; then
@@ -186,14 +175,13 @@ jobs:
 
           (
             cd "$RUNNER_TEMP/published"
-            sha256sum universal-settings-editor.reseam patches.json > SHA256SUMS.txt
+            sha256sum reseam-settings-editor.reseam patches.json > SHA256SUMS.txt
           )
           gh release upload "$RELEASE_TAG" \
             "$RUNNER_TEMP/published/SHA256SUMS.txt" \
             --clobber
 
-          # Remove the obsolete standalone public-key asset, if present.
           if gh release view "$RELEASE_TAG" --json assets \
-            --jq '.assets[].name' | grep -Fxq 'universal-settings-editor.pubkey'; then
-            gh release delete-asset "$RELEASE_TAG" universal-settings-editor.pubkey --yes
+            --jq '.assets[].name' | grep -Fxq 'reseam-settings-editor.pubkey'; then
+            gh release delete-asset "$RELEASE_TAG" reseam-settings-editor.pubkey --yes
           fi
