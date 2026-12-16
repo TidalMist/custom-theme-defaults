@@ -4,6 +4,14 @@ internal data class SettingValueChange(val key: String, val path: String, val ol
 internal data class SettingsEdit(val json: String, val changes: List<SettingValueChange>)
 
 internal object UniversalSettingsJsonEditor {
+    fun hasChanges(changesJson: String): Boolean {
+        val config = JsonParser(changesJson).parse()
+        require(config.kind == JsonKind.ARRAY) { "The changes option must be a JSON array." }
+        val operations = config.items.orEmpty()
+        require(operations.size <= 200) { "At most 200 changes are allowed per patch." }
+        return operations.isNotEmpty()
+    }
+
     fun applyChanges(source: String, changesJson: String): SettingsEdit {
         val root = JsonParser(source).parse()
         require(root.kind == JsonKind.OBJECT) { "settings.json root must be a JSON object." }
