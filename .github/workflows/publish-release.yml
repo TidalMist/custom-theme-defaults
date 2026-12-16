@@ -124,11 +124,26 @@ jobs:
             cp "$RUNNER_TEMP/existing-release/custom-theme-defaults.reseam" dist/
             BUNDLE_FOR_INDEX="dist/custom-theme-defaults.reseam"
 
-            # Keep the prior release history when an index already exists.
+            # Prefer this tag's existing index, otherwise seed from the latest release.
             if gh release download "$RELEASE_TAG" \
               --pattern patches.json \
               --dir "$RUNNER_TEMP/existing-release"; then
               cp "$RUNNER_TEMP/existing-release/patches.json" dist/patches.json
+            else
+              mkdir -p "$RUNNER_TEMP/previous-index"
+              if gh release download \
+                --pattern patches.json \
+                --dir "$RUNNER_TEMP/previous-index"; then
+                cp "$RUNNER_TEMP/previous-index/patches.json" dist/patches.json
+              fi
+            fi
+          else
+            # Carry release history forward when publishing a new tag.
+            mkdir -p "$RUNNER_TEMP/previous-index"
+            if gh release download \
+              --pattern patches.json \
+              --dir "$RUNNER_TEMP/previous-index"; then
+              cp "$RUNNER_TEMP/previous-index/patches.json" dist/patches.json
             fi
           fi
 
