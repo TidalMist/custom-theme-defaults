@@ -22,7 +22,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Cli = Join-Path $ProjectRoot 'tools\reseam.exe'
-$OurBundle = Join-Path $ProjectRoot 'build\reseam\custom-theme-defaults.reseam'
+$OurBundle = Join-Path $ProjectRoot 'build\reseam\universal-settings-editor.reseam'
 $OurKeyFile = Join-Path $ProjectRoot '.local\custom-public-key.txt'
 
 if (-not (Test-Path $ApkPath)) { throw "APK not found: $ApkPath" }
@@ -45,15 +45,15 @@ $Arguments = @(
     'patch', $ApkPath,
     '--bundle', $OurBundle,
     '--trust', $OurPublicKey,
-    '--enable', 'app.custom.themedefaults.setCustomThemeDefaults',
-    '--option', "app.custom.themedefaults.setCustomThemeDefaults.dark_theme=$DarkThemeDefault",
-    '--option', "app.custom.themedefaults.setCustomThemeDefaults.light_theme=$LightThemeDefault",
-    '--option', "app.custom.themedefaults.setCustomThemeDefaults.dark_theme_key=$DarkThemeKey",
-    '--option', "app.custom.themedefaults.setCustomThemeDefaults.light_theme_key=$LightThemeKey",
-    '--option', "app.custom.themedefaults.setCustomThemeDefaults.dark_theme_custom_color=$DarkThemeColor",
-    '--option', "app.custom.themedefaults.setCustomThemeDefaults.light_theme_custom_color=$LightThemeColor",
-    '--option', "app.custom.themedefaults.setCustomThemeDefaults.dark_theme_custom_color_key=$DarkThemeColorKey",
-    '--option', "app.custom.themedefaults.setCustomThemeDefaults.light_theme_custom_color_key=$LightThemeColorKey",
+    '--enable', 'app.custom.settingseditor.editSettings',
+    '--option', "app.custom.settingseditor.editSettings.dark_theme=$DarkThemeDefault",
+    '--option', "app.custom.settingseditor.editSettings.light_theme=$LightThemeDefault",
+    '--option', "app.custom.settingseditor.editSettings.dark_theme_key=$DarkThemeKey",
+    '--option', "app.custom.settingseditor.editSettings.light_theme_key=$LightThemeKey",
+    '--option', "app.custom.settingseditor.editSettings.dark_theme_custom_color=$DarkThemeColor",
+    '--option', "app.custom.settingseditor.editSettings.light_theme_custom_color=$LightThemeColor",
+    '--option', "app.custom.settingseditor.editSettings.dark_theme_custom_color_key=$DarkThemeColorKey",
+    '--option', "app.custom.settingseditor.editSettings.light_theme_custom_color_key=$LightThemeColorKey",
     '--output', $OutputPath
 )
 
