@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Validate release tag
         env:
@@ -56,6 +58,7 @@ jobs:
             --output "$RUNNER_TEMP/reseam"
           chmod +x "$RUNNER_TEMP/reseam"
           "$RUNNER_TEMP/reseam" --version
+          "$RUNNER_TEMP/reseam" release patches --help
 
       - name: Prepare persistent bundle signing key
         env:
@@ -86,109 +89,63 @@ jobs:
           echo "RESEAM_BUNDLE_KEY=$RUNNER_TEMP/bundle-signing.key" >> "$GITHUB_ENV"
           echo "RESEAM_PUBLIC_KEY=$RESEAM_SIGNING_PUBLIC_KEY" >> "$GITHUB_ENV"
 
-      - name: Build bundle
+      - name: Build versioned bundle
         env:
           RESEAM_BIN: ${{ runner.temp }}/reseam
+          RELEASE_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          gradle --no-daemon bundle
+          gradle --no-daemon bundle -PreleaseTag="$RELEASE_TAG"
           test -s build/reseam/custom-theme-defaults.reseam
           "$RUNNER_TEMP/reseam" bundle list build/reseam/custom-theme-defaults.reseam --trust "$RESEAM_PUBLIC_KEY"
           mkdir -p dist
           cp build/reseam/custom-theme-defaults.reseam dist/
 
-      - name: Generate official Reseam release index
+      - name: Publish official Reseam release and index
         env:
+          RELEASE_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
 
-          BUNDLE_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/custom-theme-defaults.reseam"
-          BUNDLE_FOR_INDEX="dist/custom-theme-defaults.reseam"
+          # The CLI matching plugin 1.4.1 uses "release patches", not "publish patches".
+          # It reads the previous patches.json, preserves release history, and publishes
+          # the bundle plus the official index to the GitHub Release.
+          "$RUNNER_TEMP/reseam" release patches \
+            dist/custom-theme-defaults.reseam \
+            --tag "$RELEASE_TAG"
 
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "Release $RELEASE_TAG exists; preserving its published bundle and index history."
+          mkdir -p "$RUNNER_TEMP/published"
+          gh release download "$RELEASE_TAG" \
+            --pattern custom-theme-defaults.reseam \
+            --pattern patches.json \
+            --dir "$RUNNER_TEMP/published"
 
-            mkdir -p "$RUNNER_TEMP/existing-release"
-            gh release download "$RELEASE_TAG" \
-              --pattern custom-theme-defaults.reseam \
-              --dir "$RUNNER_TEMP/existing-release"
-            test -s "$RUNNER_TEMP/existing-release/custom-theme-defaults.reseam"
+          test -s "$RUNNER_TEMP/published/custom-theme-defaults.reseam"
+          test -s "$RUNNER_TEMP/published/patches.json"
 
-            # Verify that the existing release bundle is signed by the configured key.
-            "$RUNNER_TEMP/reseam" bundle list \
-              "$RUNNER_TEMP/existing-release/custom-theme-defaults.reseam" \
-              --trust "$RESEAM_PUBLIC_KEY"
-
-            cp "$RUNNER_TEMP/existing-release/custom-theme-defaults.reseam" dist/
-            BUNDLE_FOR_INDEX="dist/custom-theme-defaults.reseam"
-
-            # Prefer this tag's existing index, otherwise seed from the latest release.
-            if gh release download "$RELEASE_TAG" \
-              --pattern patches.json \
-              --dir "$RUNNER_TEMP/existing-release"; then
-              cp "$RUNNER_TEMP/existing-release/patches.json" dist/patches.json
-            else
-              mkdir -p "$RUNNER_TEMP/previous-index"
-              if gh release download \
-                --pattern patches.json \
-                --dir "$RUNNER_TEMP/previous-index"; then
-                cp "$RUNNER_TEMP/previous-index/patches.json" dist/patches.json
-              fi
-            fi
-          else
-            # Carry release history forward when publishing a new tag.
-            mkdir -p "$RUNNER_TEMP/previous-index"
-            if gh release download \
-              --pattern patches.json \
-              --dir "$RUNNER_TEMP/previous-index"; then
-              cp "$RUNNER_TEMP/previous-index/patches.json" dist/patches.json
-            fi
-          fi
-
-          "$RUNNER_TEMP/reseam" publish patches "$BUNDLE_FOR_INDEX" \
-            --version "$RELEASE_TAG" \
-            --url "$BUNDLE_URL" \
-            --out dist/patches.json
-
-          # Validate the official index structure and its signer key.
-          jq -e '
+          jq -e --arg tag "$RELEASE_TAG" '
             (.bundle.public_key | strings | test("^[0-9a-fA-F]{64}$")) and
             (.releases | type == "array" and length > 0) and
-            ([.releases[] | select(.version == env.RELEASE_TAG)] | length == 1)
-          ' dist/patches.json >/dev/null
+            ([.releases[] | select(.version == $tag)] | length == 1) and
+            ([.releases[] | select(.version == $tag)][0].patches | type == "array" and length > 0)
+          ' "$RUNNER_TEMP/published/patches.json" >/dev/null
+
+          "$RUNNER_TEMP/reseam" bundle list \
+            "$RUNNER_TEMP/published/custom-theme-defaults.reseam" \
+            --trust "$RESEAM_PUBLIC_KEY"
 
           (
-            cd dist
+            cd "$RUNNER_TEMP/published"
             sha256sum custom-theme-defaults.reseam patches.json > SHA256SUMS.txt
           )
+          gh release upload "$RELEASE_TAG" \
+            "$RUNNER_TEMP/published/SHA256SUMS.txt" \
+            --clobber
 
-      - name: Publish or update GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
-        run: |
-          set -euo pipefail
-
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" \
-              dist/patches.json \
-              dist/SHA256SUMS.txt \
-              --clobber
-
-            # Remove the legacy standalone key asset; the official index and
-            # the signed bundle already carry the public key.
-            if gh release view "$RELEASE_TAG" --json assets \
-              --jq '.assets[].name' | grep -Fxq 'custom-theme-defaults.pubkey'; then
-              gh release delete-asset "$RELEASE_TAG" custom-theme-defaults.pubkey --yes
-            fi
-          else
-            gh release create "$RELEASE_TAG" \
-              dist/custom-theme-defaults.reseam \
-              dist/patches.json \
-              dist/SHA256SUMS.txt \
-              --title "$RELEASE_TAG" \
-              --generate-notes \
-              --target "$GITHUB_SHA"
+          # Remove the obsolete standalone public-key asset, if present.
+          if gh release view "$RELEASE_TAG" --json assets \
+            --jq '.assets[].name' | grep -Fxq 'custom-theme-defaults.pubkey'; then
+            gh release delete-asset "$RELEASE_TAG" custom-theme-defaults.pubkey --yes
           fi
