@@ -3,13 +3,13 @@ package app.custom.settingseditor
 import app.reseam.patch.CompatiblePackage
 import app.reseam.patch.patch
 
-val editSettings = patch(ThemeDefaultsStrings.editSettings) {
-    description(ThemeDefaultsStrings.editSettingsDescription)
+val editSettings = patch(SettingsEditorStrings.editSettings) {
+    description(SettingsEditorStrings.editSettingsDescription)
     compatibleWith(CompatiblePackage(name = "com.google.android.youtube"))
     val changes = stringOption(
         key = "changes",
-        title = ThemeDefaultsStrings.changesTitle,
-        description = ThemeDefaultsStrings.changesDescription,
+        title = SettingsEditorStrings.changesTitle,
+        description = SettingsEditorStrings.changesDescription,
         default = "[]",
     )
     afterWrite {
