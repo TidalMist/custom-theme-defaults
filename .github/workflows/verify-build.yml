@@ -2,7 +2,7 @@ name: Verify patch bundle
 
 on:
   push:
-    branches: [main]
+    branches: [main, universal-settings-editor]
   workflow_dispatch:
 
 permissions:
@@ -79,17 +79,17 @@ jobs:
         run: |
           set -euo pipefail
           gradle --no-daemon bundle
-          test -s build/reseam/custom-theme-defaults.reseam
-          "$RUNNER_TEMP/reseam" bundle list build/reseam/custom-theme-defaults.reseam --trust "$RESEAM_PUBLIC_KEY"
+          test -s build/reseam/universal-settings-editor.reseam
+          "$RUNNER_TEMP/reseam" bundle list build/reseam/universal-settings-editor.reseam --trust "$RESEAM_PUBLIC_KEY"
           mkdir -p dist
-          cp build/reseam/custom-theme-defaults.reseam dist/
-          printf '%s\n' "$RESEAM_PUBLIC_KEY" > dist/custom-theme-defaults.pubkey
+          cp build/reseam/universal-settings-editor.reseam dist/
+          printf '%s\n' "$RESEAM_PUBLIC_KEY" > dist/universal-settings-editor.pubkey
           sha256sum dist/* > dist/SHA256SUMS.txt
 
       - name: Upload bundle
         uses: actions/upload-artifact@v7
         with:
-          name: custom-theme-defaults
+          name: universal-settings-editor
           path: dist/
           if-no-files-found: error
           retention-days: 14
