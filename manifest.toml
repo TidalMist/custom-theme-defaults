@@ -1,0 +1,5 @@
+[bundle]
+name = "custom-theme-defaults"
+author = "Local custom patch"
+description = "Set Anddea YouTube dark and light theme defaults to Custom"
+format_version = 1
