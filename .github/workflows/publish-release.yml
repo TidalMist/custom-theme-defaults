@@ -142,7 +142,8 @@ jobs:
           set +e
           "$RUNNER_TEMP/reseam" release patches \
             dist/universal-settings-editor.reseam \
-            --tag "$RELEASE_TAG"
+            --tag "$RELEASE_TAG" \
+            --homepage "https://github.com/TidalMist/reseam-settings-editor"
           RESEAM_RELEASE_STATUS=$?
           set -e
 
