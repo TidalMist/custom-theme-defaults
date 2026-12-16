@@ -39,14 +39,7 @@ $Arguments = @(
     '--bundle', $OurBundle,
     '--trust', $OurPublicKey,
     '--enable', 'app.custom.settingseditor.editSettings',
-    '--option', "app.custom.settingseditor.editSettings.dark_theme=$DarkThemeDefault",
-    '--option', "app.custom.settingseditor.editSettings.light_theme=$LightThemeDefault",
-    '--option', "app.custom.settingseditor.editSettings.dark_theme_key=$DarkThemeKey",
-    '--option', "app.custom.settingseditor.editSettings.light_theme_key=$LightThemeKey",
-    '--option', "app.custom.settingseditor.editSettings.dark_theme_custom_color=$DarkThemeColor",
-    '--option', "app.custom.settingseditor.editSettings.light_theme_custom_color=$LightThemeColor",
-    '--option', "app.custom.settingseditor.editSettings.dark_theme_custom_color_key=$DarkThemeColorKey",
-    '--option', "app.custom.settingseditor.editSettings.light_theme_custom_color_key=$LightThemeColorKey",
+    '--option', "app.custom.settingseditor.editSettings.changes=$ChangesJson",
     '--output', $OutputPath
 )
 
