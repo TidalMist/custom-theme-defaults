@@ -60,12 +60,14 @@ GitHub Actions использует **ту же пару Ed25519-ключей**,
 - `.local\bundle-signing.key` — приватный ключ (не публиковать и не отправлять в репозиторий).
 - `.local\custom-public-key.txt` — публичный ключ в hex.
 
-Затем в репозитории GitHub открой **Settings → Secrets and variables → Actions → New repository secret** и создай два секрета:
+В GitHub открой **Settings → Secrets and variables → Actions** и добавь:
 
-| Name | Value |
-|---|---|
-| `RESEAM_SIGNING_PRIVATE_KEY` | Base64 от байтов файла `.local\bundle-signing.key` |
-| `RESEAM_SIGNING_PUBLIC_KEY` | Полное содержимое `.local\custom-public-key.txt` (64 hex-символа) |
+- В разделе **Secrets** → **New repository secret**:
+  - Name: `RESEAM_SIGNING_PRIVATE_KEY`
+  - Value: Base64 от байтов файла `.local\bundle-signing.key`.
+- В разделе **Variables** → **New repository variable**:
+  - Name: `RESEAM_SIGNING_PUBLIC_KEY`
+  - Value: полное содержимое `.local\custom-public-key.txt` (64 hex-символа).
 
 Base64 для приватного ключа можно получить в PowerShell:
 
@@ -73,7 +75,7 @@ Base64 для приватного ключа можно получить в Pow
 [Convert]::ToBase64String([IO.File]::ReadAllBytes(".local\bundle-signing.key"))
 ```
 
-Скопируй всю выведенную строку в `RESEAM_SIGNING_PRIVATE_KEY`. В `RESEAM_SIGNING_PUBLIC_KEY` вставь hex-строку из `.local\custom-public-key.txt`.
+Скопируй всю выведенную строку в секрет `RESEAM_SIGNING_PRIVATE_KEY`, а hex-строку — в переменную `RESEAM_SIGNING_PUBLIC_KEY`. Публичный ключ не является секретом; он хранится в Variables, чтобы workflow мог проверить подпись bundle.
 
 **Не добавляй приватный ключ в репозиторий, Releases или Actions artifacts.** Не используй для этого ключ подписи APK — это отдельный ключ.
 
