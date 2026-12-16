@@ -116,7 +116,7 @@ ZIP64 и повреждённые/неожиданные структуры не
 Reseam CLI подписывает выходной APK. Если требуется установить его **поверх уже установленного приложения без потери данных**, сертификат подписи должен совпасть с сертификатом установленного APK. При наличии прежнего PKCS#8 key и DER certificate передай их скрипту:
 
 ```powershell
-.\scripts\patch.ps1 .\youtube.apk `
+.\scripts\patch.ps1 .\youtube-already-patched-by-anddea.apk `
   -SigningKeyPath .\my-signing-key.pk8 `
   -CertificatePath .\my-certificate.der
 ```
@@ -124,7 +124,7 @@ Reseam CLI подписывает выходной APK. Если требует�
 Либо используй PKCS#12 keystore; скрипт запросит его пароль скрытым вводом:
 
 ```powershell
-.\scripts\patch.ps1 .\youtube.apk `
+.\scripts\patch.ps1 .\youtube-already-patched-by-anddea.apk `
   -KeystorePath .\my-signing-key.p12
 ```
 
