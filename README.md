@@ -1,13 +1,13 @@
 # Custom Theme Defaults for Anddea / Reseam
 
-Отдельный Reseam-патч, который после применения Anddea **Settings for YouTube** меняет только два значения по отдельным опциям в `assets/reseam/rvx-patches/settings.json`:
+Отдельный Reseam-патч, который после применения Anddea **Settings for YouTube** меняет только два значения в `assets/reseam/rvx-patches/settings.json`. Имена JSON-ключей и значения по умолчанию задаются независимо четырьмя опциями:
 
 | Setting key | Было в загруженном `settings.json` | Станет |
 |---|---:|---:|
 | `morphe_dark_theme` | `stock` | `custom` |
 | `morphe_light_theme` | `white` | `custom` |
 
-Обе опции принимают произвольные строковые значения без списка `validValues`. Запрошенное значение должно присутствовать среди `choices` соответствующей настройки Anddea; иначе наш патч безопасно пропускает изменение целиком с предупреждением. Anddea bundle не входит в этот репозиторий, не используется при сборке и не является зависимостью нашего патча.
+Опции `dark_theme` и `light_theme` принимают строковые значения без списка `validValues`. `dark_theme_key` и `light_theme_key` задают имена JSON-ключей для поиска (по умолчанию `morphe_dark_theme` и `morphe_light_theme`). Запрошенное значение должно присутствовать среди `choices` найденной настройки Anddea. Ключи должны быть непустыми, разными и каждый должен находить ровно один объект; иначе патч безопасно пропускает изменение целиком с предупреждением. Anddea bundle не входит в этот репозиторий, не используется при сборке и не является зависимостью нашего патча.
 
 ## Порядок применения
 
@@ -93,7 +93,7 @@ Workflow больше не генерирует временную пару. Е�
 .\scripts\patch.ps1 .\youtube-already-patched-by-anddea.apk
 ```
 
-По умолчанию обе темы устанавливаются в `custom`. Значения можно переопределить отдельно:\n\n```powershell\n.\\scripts\\patch.ps1 .\\youtube-already-patched-by-anddea.apk `\n  -DarkThemeDefault material_you_neutral `\n  -LightThemeDefault custom\n```\n\nРезультат будет рядом с исходным APK и получит суффикс `-custom-theme.apk`.
+По умолчанию обе темы устанавливаются в `custom`, а ключи поиска — `morphe_dark_theme` и `morphe_light_theme`. Все четыре параметра можно переопределить отдельно:\n\n```powershell\n.\\scripts\\patch.ps1 .\\youtube-already-patched-by-anddea.apk `\n  -DarkThemeDefault material_you_neutral `\n  -LightThemeDefault custom\n```\n\nРезультат будет рядом с исходным APK и получит суффикс `-custom-theme.apk`.
 
 Вызов CLI использует только наш bundle и наш доверенный ключ:
 

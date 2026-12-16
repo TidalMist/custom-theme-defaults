@@ -46,6 +46,8 @@ internal object ApkZipEntryUpdater {
         entryName: String,
         darkThemeDefault: String,
         lightThemeDefault: String,
+        darkThemeKey: String,
+        lightThemeKey: String,
     ): ApkZipUpdateResult {
         require(inputApk.isFile) { "Input APK does not exist: ${inputApk.absolutePath}" }
         require(inputApk.canonicalFile != outputApk.canonicalFile) {
@@ -65,7 +67,7 @@ internal object ApkZipEntryUpdater {
 
                 val currentBytes = extractEntry(input, entry, parsed.end.centralOffset)
                 val currentJson = currentBytes.toString(StandardCharsets.UTF_8)
-                val edit = SettingsJsonEditor.setThemeDefaults(currentJson, darkThemeDefault, lightThemeDefault)
+                val edit = SettingsJsonEditor.setThemeDefaults(currentJson, darkThemeDefault, lightThemeDefault, darkThemeKey, lightThemeKey)
                 if (edit.changes.isEmpty()) {
                     input.seek(0)
                     FileOutputStream(outputApk).use { output -> input.copyExactlyTo(output, input.length()) }
@@ -95,7 +97,7 @@ internal object ApkZipEntryUpdater {
                     verifiedEntry,
                     verifiedArchive.end.centralOffset,
                 ).toString(StandardCharsets.UTF_8)
-                val verification = SettingsJsonEditor.setThemeDefaults(verifiedJson, darkThemeDefault, lightThemeDefault)
+                val verification = SettingsJsonEditor.setThemeDefaults(verifiedJson, darkThemeDefault, lightThemeDefault, darkThemeKey, lightThemeKey)
                 require(verification.changes.isEmpty()) {
                     "Internal verification failed: one or more theme defaults do not match the requested values."
                 }

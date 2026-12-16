@@ -6,4 +6,8 @@
     <string name="dark_theme_default_description">Value to use as the default for the dark theme setting.</string>
     <string name="light_theme_default_title">Light theme default</string>
     <string name="light_theme_default_description">Value to use as the default for the light theme setting.</string>
+    <string name="dark_theme_key_title">Dark theme setting key</string>
+    <string name="dark_theme_key_description">JSON setting key to locate the dark theme setting.</string>
+    <string name="light_theme_key_title">Light theme setting key</string>
+    <string name="light_theme_key_description">JSON setting key to locate the light theme setting.</string>
 </resources>

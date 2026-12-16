@@ -10,7 +10,9 @@ param(
     [string]$KeystorePath,
 
     [string]$DarkThemeDefault = 'custom',
-    [string]$LightThemeDefault = 'custom'
+    [string]$LightThemeDefault = 'custom',
+    [string]$DarkThemeKey = 'morphe_dark_theme',
+    [string]$LightThemeKey = 'morphe_light_theme'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,6 +44,8 @@ $Arguments = @(
     '--enable', 'app.custom.themedefaults.setCustomThemeDefaults',
     '--option', "app.custom.themedefaults.setCustomThemeDefaults.dark_theme=$DarkThemeDefault",
     '--option', "app.custom.themedefaults.setCustomThemeDefaults.light_theme=$LightThemeDefault",
+    '--option', "app.custom.themedefaults.setCustomThemeDefaults.dark_theme_key=$DarkThemeKey",
+    '--option', "app.custom.themedefaults.setCustomThemeDefaults.light_theme_key=$LightThemeKey",
     '--output', $OutputPath
 )
 

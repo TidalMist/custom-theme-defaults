@@ -28,11 +28,25 @@ val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) 
         description = ThemeDefaultsStrings.lightThemeDefaultDescription,
         default = "custom",
     )
+    val darkThemeKey = stringOption(
+        key = "dark_theme_key",
+        title = ThemeDefaultsStrings.darkThemeKeyTitle,
+        description = ThemeDefaultsStrings.darkThemeKeyDescription,
+        default = "morphe_dark_theme",
+    )
+    val lightThemeKey = stringOption(
+        key = "light_theme_key",
+        title = ThemeDefaultsStrings.lightThemeKeyTitle,
+        description = ThemeDefaultsStrings.lightThemeKeyDescription,
+        default = "morphe_light_theme",
+    )
 
     afterWrite {
         try {
             val darkValue = options[darkThemeDefault]
             val lightValue = options[lightThemeDefault]
+            val darkKey = options[darkThemeKey]
+            val lightKey = options[lightThemeKey]
 
             val inputApk = output.file
             val replacementApk = tempFile("custom-theme-defaults.apk")
@@ -42,6 +56,8 @@ val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) 
                 entryName = "assets/reseam/rvx-patches/settings.json",
                 darkThemeDefault = darkValue,
                 lightThemeDefault = lightValue,
+                darkThemeKey = darkKey,
+                lightThemeKey = lightKey,
             )
 
             // Replace the APK only after every parsing, ZIP, and verification
@@ -52,7 +68,7 @@ val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) 
             }
             log.info(
                 "Updated ${result.changes.size} YouTube theme default(s): " +
-                    "dark='$darkValue', light='$lightValue'.",
+                    "dark='$darkKey:$darkValue', light='$lightKey:$lightValue'.",
             )
         } catch (failure: Exception) {
             log.info(

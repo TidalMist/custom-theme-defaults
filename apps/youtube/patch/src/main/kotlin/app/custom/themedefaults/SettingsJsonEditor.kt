@@ -18,16 +18,21 @@ internal data class SettingsJsonEdit(
  * without reserializing (and reformatting) the 1 MB settings file.
  */
 internal object SettingsJsonEditor {
-    private val settingKeys = listOf("morphe_dark_theme", "morphe_light_theme")
-
     fun setThemeDefaults(
         source: String,
         darkThemeDefault: String,
         lightThemeDefault: String,
+        darkThemeKey: String,
+        lightThemeKey: String,
     ): SettingsJsonEdit {
-        val requestedDefaults = mapOf(
-            "morphe_dark_theme" to darkThemeDefault,
-            "morphe_light_theme" to lightThemeDefault,
+        require(darkThemeKey.isNotBlank()) { "Dark theme setting key must not be blank." }
+        require(lightThemeKey.isNotBlank()) { "Light theme setting key must not be blank." }
+        require(darkThemeKey != lightThemeKey) {
+            "Dark and light theme setting keys must be different."
+        }
+        val requestedDefaults = linkedMapOf(
+            darkThemeKey to darkThemeDefault,
+            lightThemeKey to lightThemeDefault,
         )
         val root = JsonParser(source).parse()
         require(root.kind == JsonKind.OBJECT) {
@@ -40,8 +45,7 @@ internal object SettingsJsonEditor {
         val replacements = mutableListOf<Replacement>()
         val changes = mutableListOf<SettingDefaultChange>()
 
-        for (settingKey in settingKeys) {
-            val requestedValue = requestedDefaults.getValue(settingKey)
+        for ((settingKey, requestedValue) in requestedDefaults) {
             val matches = objects.filter { obj -> obj.stringProperty("key") == settingKey }
             require(matches.size == 1) {
                 "Expected exactly one '$settingKey' setting object, found ${matches.size}. " +
@@ -90,8 +94,7 @@ internal object SettingsJsonEditor {
         val verified = JsonParser(edited.toString()).parse()
         require(verified.kind == JsonKind.OBJECT)
         val verifiedObjects = objectsIn(verified)
-        for (key in settingKeys) {
-            val expected = requestedDefaults.getValue(key)
+        for ((key, expected) in requestedDefaults) {
             val setting = verifiedObjects.single { it.stringProperty("key") == key }
             require(setting.singleProperty("default").stringValue == expected) {
                 "Post-edit verification failed for '$key'."
