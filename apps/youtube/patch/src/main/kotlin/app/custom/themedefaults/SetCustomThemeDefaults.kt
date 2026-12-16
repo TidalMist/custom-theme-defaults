@@ -11,6 +11,11 @@ import app.reseam.patch.patch
  * asset that this patch edits. The edit is made in afterWrite because the
  * settings host serializes its JSON only after all settings contributions
  * have been registered.
+ *
+ * If this patch's own post-processing cannot safely recognize or update the
+ * generated settings asset, it logs a warning and leaves the APK unchanged.
+ * Failures in the required Anddea settingsPatch are not caught here: Reseam
+ * still treats those as patch failures.
  */
 val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) {
     description(ThemeDefaultsStrings.setCustomThemeDefaultsDescription)
@@ -30,19 +35,27 @@ val setCustomThemeDefaults = patch(ThemeDefaultsStrings.setCustomThemeDefaults) 
     dependsOn(settingsPatch)
 
     afterWrite {
-        val inputApk = output.file
-        val replacementApk = tempFile("custom-theme-defaults.apk")
-        val result = ApkZipEntryUpdater.updateJsonEntry(
-            inputApk = inputApk,
-            outputApk = replacementApk,
-            entryName = "assets/reseam/rvx-patches/settings.json",
-        )
+        try {
+            val inputApk = output.file
+            val replacementApk = tempFile("custom-theme-defaults.apk")
+            val result = ApkZipEntryUpdater.updateJsonEntry(
+                inputApk = inputApk,
+                outputApk = replacementApk,
+                entryName = "assets/reseam/rvx-patches/settings.json",
+            )
 
-        // The output is replaced only after all parsing and ZIP checks succeed.
-        output.replace(replacementApk)
-        result.changes.forEach { change ->
-            log.info("${change.key}: default '${change.oldValue}' -> 'custom'")
+            // Replace the APK only after every parsing, ZIP, and verification
+            // check succeeds. On failure, the original output remains intact.
+            output.replace(replacementApk)
+            result.changes.forEach { change ->
+                log.info("${change.key}: default '${change.oldValue}' -> 'custom'")
+            }
+            log.info("Updated ${result.changes.size} YouTube theme default(s) in settings.json.")
+        } catch (failure: Exception) {
+            log.info(
+                "WARNING: Custom Theme Defaults was skipped; the APK is unchanged by this patch. " +
+                    "Reason: ${failure.message ?: failure::class.simpleName}",
+            )
         }
-        log.info("Updated ${result.changes.size} YouTube theme default(s) in settings.json.")
     }
 }
