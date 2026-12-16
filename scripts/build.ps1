@@ -90,7 +90,7 @@ if (-not (Test-Path $SigningKey)) {
     if ($LASTEXITCODE -ne 0) { throw 'Reseam could not generate the bundle signing key.' }
 }
 
-Write-Host 'Building custom-theme-defaults.reseam...'
+Write-Host 'Building universal-settings-editor.reseam...'
 Push-Location $ProjectRoot
 try {
     & $GradleExe --no-daemon bundle
@@ -99,7 +99,7 @@ try {
     Pop-Location
 }
 
-$BundleFile = Join-Path $ProjectRoot 'build\reseam\custom-theme-defaults.reseam'
+$BundleFile = Join-Path $ProjectRoot 'build\reseam\universal-settings-editor.reseam'
 if (-not (Test-Path $BundleFile)) {
     throw "Build completed but the expected bundle was not found: $BundleFile"
 }
