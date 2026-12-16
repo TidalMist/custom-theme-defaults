@@ -1,21 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="set_custom_theme_defaults">Set theme defaults</string>
-    <string name="set_custom_theme_defaults_description">Sets the default values for Anddea YouTube dark and light theme settings.</string>
-    <string name="dark_theme_default_title">Dark theme default</string>
-    <string name="dark_theme_default_description">Value to use as the default for the dark theme setting.</string>
-    <string name="light_theme_default_title">Light theme default</string>
-    <string name="light_theme_default_description">Value to use as the default for the light theme setting.</string>
-    <string name="dark_theme_key_title">Dark theme setting key</string>
-    <string name="dark_theme_key_description">JSON setting key to locate the dark theme setting.</string>
-    <string name="light_theme_key_title">Light theme setting key</string>
-    <string name="light_theme_key_description">JSON setting key to locate the light theme setting.</string>
-    <string name="dark_theme_color_title">Dark custom theme color (ARGB hex)</string>
-    <string name="dark_theme_color_description">Optional 8-digit ARGB hex color, for example ff000000. Leave empty to preserve the existing default.</string>
-    <string name="light_theme_color_title">Light custom theme color (ARGB hex)</string>
-    <string name="light_theme_color_description">Optional 8-digit ARGB hex color, for example ffffffff. Leave empty to preserve the existing default.</string>
-    <string name="dark_theme_color_key_title">Dark custom color setting key</string>
-    <string name="dark_theme_color_key_description">JSON setting key for the dark custom theme color.</string>
-    <string name="light_theme_color_key_title">Light custom color setting key</string>
-    <string name="light_theme_color_key_description">JSON setting key for the light custom theme color.</string>
+    <string name="edit_settings">Edit settings.json</string>
+    <string name="edit_settings_description">Replace existing values in Anddea/Morphe YouTube settings by setting key and JSON Pointer path.</string>
+    <string name="changes_title">JSON changes</string>
+    <string name="changes_description">JSON array of operations. Each operation requires key, path and value; expected is optional. Example: [{\"key\":\"morphe_dark_theme\",\"path\":\"/default\",\"value\":\"custom\"}].</string>
 </resources>
