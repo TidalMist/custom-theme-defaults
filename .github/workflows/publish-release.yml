@@ -107,6 +107,10 @@ jobs:
         run: |
           set -euo pipefail
 
+          # Annotated tags need an identity; configure it locally for this job only.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           # Reseam derives release notes with git log <tag>, so the tag must
           # exist locally and on the remote before release patches is called.
           if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" >/dev/null 2>&1; then
