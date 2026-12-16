@@ -83,7 +83,7 @@ jobs:
           "$RUNNER_TEMP/reseam" bundle list build/reseam/reseam-settings-editor.reseam --trust "$RESEAM_PUBLIC_KEY"
           mkdir -p dist
           cp build/reseam/reseam-settings-editor.reseam dist/
-          printf '%s\\n' "$RESEAM_PUBLIC_KEY" > dist/reseam-settings-editor.pubkey
+          printf '%s\n' "$RESEAM_PUBLIC_KEY" > dist/reseam-settings-editor.pubkey
           sha256sum dist/* > dist/SHA256SUMS.txt
 
       - name: Upload bundle
