@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="edit_settings">Edit settings.json</string>
-    <string name="edit_settings_description">Replace existing values in Anddea/Morphe YouTube settings by setting key and JSON Pointer path.</string>
+    <string name="edit_settings_description">Replace existing values in Anddea/Reseam YouTube settings by setting key and JSON Pointer path.</string>
     <string name="changes_title">JSON changes</string>
-    <string name="changes_description">JSON array of operations. Each operation requires key, path and value; expected is optional. Example: [{\"key\":\"morphe_dark_theme\",\"path\":\"/default\",\"value\":\"custom\"}].</string>
+    <string name="changes_description">JSON array of operations. Each operation requires key, path and value; expected is optional. Example: [{\"key\":\"revanced_dark_theme\",\"path\":\"/default\",\"value\":\"custom\"}].</string>
 </resources>
