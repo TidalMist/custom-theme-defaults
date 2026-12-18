@@ -138,6 +138,11 @@ jobs:
           RESEAM_RELEASE_STATUS=$?
           set -e
 
+          if [[ "$RESEAM_RELEASE_STATUS" -ne 0 ]] && ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "::error::Reseam CLI failed with exit code $RESEAM_RELEASE_STATUS and release '$RELEASE_TAG' does not exist. Skipping asset download; inspect the Reseam error above."
+            exit "$RESEAM_RELEASE_STATUS"
+          fi
+
           mkdir -p "$RUNNER_TEMP/published"
           gh release download "$RELEASE_TAG" \
             --pattern reseam-settings-editor.reseam \
@@ -168,10 +173,6 @@ jobs:
           "$RUNNER_TEMP/reseam" bundle list \
             "$RUNNER_TEMP/published/reseam-settings-editor.reseam" \
             --trust "$RESEAM_PUBLIC_KEY"
-
-          if [[ "$RESEAM_RELEASE_STATUS" -ne 0 ]]; then
-            echo "::warning::Reseam CLI returned $RESEAM_RELEASE_STATUS after publishing; downloaded index and bundle passed validation."
-          fi
 
           (
             cd "$RUNNER_TEMP/published"
