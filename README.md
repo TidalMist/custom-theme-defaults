@@ -10,10 +10,9 @@
 
 ```toml
 reseam-bundles = ["anddea/revanced-patches", "TidalMist/reseam-settings-editor"]
-reseam-cli-version = "v1.4.1"
 patches-version = "dev"
 reseam-args = [
-  "--option", 'app.custom.settingseditor.editSettings.changes=[{"key":"morphe_dark_theme","path":"/default","value":"custom"},{"key":"morphe_light_theme","path":"/default","value":"custom"}]',
+  "--option", 'app.custom.settingseditor.editSettings.changes=[{"key":"revanced_dark_theme","path":"/default","value":"custom"},{"key":"revanced_light_theme","path":"/default","value":"custom"}]',
 ]
 ```
 
@@ -26,7 +25,7 @@ reseam-args = [
 Все изменения задаются одной опцией `changes` — JSON-массивом операций:
 
 ```toml
-"--option", 'app.custom.settingseditor.editSettings.changes=[{"key":"morphe_dark_theme","path":"/default","value":"custom"},{"key":"morphe_dark_theme_custom_color","path":"/default","value":4278190080}]'
+"--option", 'app.custom.settingseditor.editSettings.changes=[{"key":"revanced_dark_theme","path":"/default","value":"custom"},{"key":"revanced_dark_theme_custom_color","path":"/default","value":4278190080}]'
 ```
 
 - `key` — точное значение поля `key` объекта настройки. Поиск рекурсивный по всему JSON, включая `stored`, `sections` и вложенные массивы.
@@ -38,8 +37,8 @@ reseam-args = [
 
 ```json
 [
-  {"key":"morphe_dark_theme","path":"/default","expected":"stock","value":"custom"},
-  {"key":"morphe_dark_theme_custom_color","path":"/default","expected":4278190080,"value":4294901760}
+  {"key":"revanced_dark_theme","path":"/default","expected":"stock","value":"custom"},
+  {"key":"revanced_dark_theme_custom_color","path":"/default","expected":4278190080,"value":4294901760}
 ]
 ```
 
